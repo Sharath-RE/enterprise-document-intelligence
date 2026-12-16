@@ -1,0 +1,45 @@
+{
+  "source": {
+    "title": "Estimated Water Withdrawals and Use in Puerto Rico, 2015",
+    "author": "U.S. Geological Survey",
+    "pdf": "https://pubs.usgs.gov/of/2021/1060/ofr20211060.pdf",
+    "reuse": "Public-domain USGS report text, with agency credit.",
+    "terms": "https://pubs.usgs.gov/documentation/faq",
+    "path": "data/representative/usgs-puerto-rico-water.pdf",
+    "sha256": "c0575e6baecda7f52d5091ea9c55f1f16a527944771f0d44e822018bd81fbf66"
+  },
+  "cases": [
+    {
+      "id": "water-withdrawal-definition",
+      "query": "What does withdrawal mean here?",
+      "term": "withdrawal",
+      "expected": "defined",
+      "pages": [
+        12
+      ],
+      "anchors": [
+        "pumped or diverted",
+        "groundwater or surface-water sources"
+      ]
+    },
+    {
+      "id": "water-census-mention",
+      "query": "What does Census Bureau mean here?",
+      "term": "Census Bureau",
+      "expected": "mentioned",
+      "pages": [
+        12,
+        15,
+        22,
+        48
+      ]
+    },
+    {
+      "id": "water-absent",
+      "query": "What does xylophone tuning mean here?",
+      "term": "xylophone tuning",
+      "expected": "absent",
+      "pages": []
+    }
+  ]
+}

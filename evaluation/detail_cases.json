@@ -1,0 +1,77 @@
+{
+  "sources": {
+    "elwha": {
+      "title": "Science Partnership Between U.S. Geological Survey and the Lower Elwha Klallam Tribe: Understanding the Elwha River Dam Removal Project",
+      "credit": "Jeffrey J. Duda, Matt M. Beirne, Jonathan A. Warrick, and Christopher S. Magirl, U.S. Geological Survey Fact Sheet 2018-3025",
+      "publication": "https://pubs.usgs.gov/publication/fs20183025",
+      "pdf": "https://pubs.usgs.gov/fs/2018/3025/fs20183025.pdf",
+      "reuse": "Public-domain USGS publication text with attribution. Evaluation uses report text only. Photographs marked used with permission are excluded from reuse.",
+      "terms": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "path": "data/representative/usgs-elwha-dam-removal.pdf",
+      "sha256": "b4687ef7db2f88eef575b57acc3e2f6e396d11d7b13bd240a3d11e7fd91c75d7"
+    },
+    "hubble": {
+      "title": "Hubble Space Telescope \u2014 An Overview",
+      "credit": "NASA / Goddard Space Flight Center",
+      "pdf": "https://www.nasa.gov/wp-content/uploads/2015/02/hst_overview_fact_sheet.pdf",
+      "reuse": "Local factual use with NASA credit. The benchmark uses text only. NASA identifiers and third-party media have separate terms.",
+      "terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "path": "data/representative/nasa-hubble.pdf",
+      "sha256": "2440009831defa78d7d54226a23c9ab7ca5380196fb4ea974fd5d6fa911c5ca8"
+    }
+  },
+  "cases": [
+    {
+      "id": "salmon-return",
+      "source": "elwha",
+      "query": "Did salmon return upstream of the former dams?",
+      "page": 1,
+      "anchor": "Salmon are returning to the main stem and tributaries upstream of the former dams.",
+      "followup": true
+    },
+    {
+      "id": "salmon-count-missing",
+      "source": "elwha",
+      "query": "How many salmon returned upstream of the former dams?",
+      "count_absent": true,
+      "followup": true,
+      "distractors": [
+        {
+          "page": 1,
+          "anchor": "21 million cubic meters of sediment"
+        },
+        {
+          "page": 4,
+          "anchor": "Data represent average density of brown algae, invertebrates, and fish"
+        }
+      ]
+    },
+    {
+      "id": "dam-count",
+      "source": "elwha",
+      "query": "How many hydroelectric dams were removed?",
+      "page": 1,
+      "anchor": "two large hydroelectric dams",
+      "additional_anchor": "were removed during 2011 to 2014"
+    },
+    {
+      "id": "truck-count-missing",
+      "source": "elwha",
+      "query": "How many dump trucks carried the sediment?",
+      "count_absent": true,
+      "distractors": [
+        {
+          "page": 1,
+          "anchor": "enough to fill nearly 2 million dump trucks"
+        }
+      ]
+    },
+    {
+      "id": "mission-count",
+      "source": "hubble",
+      "query": "How many astronaut-servicing missions has NASA conducted?",
+      "page": 2,
+      "anchor": "NASA has conducted five astronaut-servicing missions"
+    }
+  ]
+}

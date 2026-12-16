@@ -1,0 +1,22 @@
+[
+  {
+    "query": "hybrid BM25",
+    "expected_page": 12,
+    "expected_text": "T119"
+  },
+  {
+    "query": "why can accuracy be misleading",
+    "expected_page": 7,
+    "expected_text": "T058"
+  },
+  {
+    "query": "what is the difference between a shallow copy and a deep copy",
+    "expected_page": 3,
+    "expected_text": "T005"
+  },
+    {
+  "query": "my classifier gets 99 percent right but misses every fraud case which metric would reveal that",
+  "expected_page": 7,
+  "expected_text": "T058"
+}
+]

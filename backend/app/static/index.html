@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Document Reviewer</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header><div class="shell brand">Document Reviewer <button id="sign-out" hidden>Sign out</button></div></header>
+  <section class="shell" id="sign-in">
+    <form id="credentials" class="workspace sign-in">
+      <h1>Sign in</h1>
+      <label for="token">Access token</label>
+      <input id="token" type="password" autocomplete="off" required>
+      <button>Sign in</button>
+      <p id="login-status" role="status"></p>
+    </form>
+  </section>
+  <main class="shell" id="reviewer" hidden>
+    <aside>
+      <h2>Documents</h2>
+      <form id="upload">
+        <label for="pdf">Upload a PDF</label>
+        <input id="pdf" type="file" accept=".pdf,application/pdf" required>
+        <button>Upload</button>
+      </form>
+      <label for="documents">Selected document</label>
+      <select id="documents"><option value="">Choose a document</option></select>
+      <p id="document-status" class="muted" role="status"></p>
+    </aside>
+    <section class="workspace">
+      <h1>Review a document</h1>
+      <form id="review">
+        <label for="task">Task</label>
+        <select id="task">
+          <option value="question">Ask a question</option>
+          <option value="literal">Find a word or phrase</option>
+          <option value="sentence">Explain a source sentence</option>
+          <option value="definition">Find a definition</option>
+          <option value="summary">Summarize</option>
+          <option value="findings">Extract findings</option>
+          <option value="resume">Extract résumé fields</option>
+        </select>
+        <div id="query-field">
+          <label for="query" id="query-label">Question</label>
+          <textarea id="query" rows="3" maxlength="1000"></textarea>
+        </div>
+        <div id="count-field" hidden>
+          <label for="summary-mode">Summary length</label>
+          <select id="summary-mode">
+            <option value="concise">Concise</option>
+            <option value="detailed">Detailed</option>
+          </select>
+          <label for="count">Number of points</label>
+          <input id="count" type="number" min="1" max="50" value="5">
+        </div>
+        <label id="external-field" hidden>
+          <input id="external" type="checkbox"> Look up supported public terms on Wikipedia for definition questions
+        </label>
+        <button>Review</button>
+      </form>
+      <p id="status" role="status">Choose a PDF to get started.</p>
+      <section id="results" aria-label="Review results"></section>
+    </section>
+  </main>
+</body>
+</html>
+

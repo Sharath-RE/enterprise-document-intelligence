@@ -1,0 +1,161 @@
+[
+  {
+    "id": "census-origin",
+    "path": "data/representative/census-income.pdf",
+    "sha256": "e6cf145cb10b5d037f5e77fa199d2e558bfe24f76273f385e9767c2eabba1cbf",
+    "source": "U.S. Census Bureau, Income in the United States: 2023, Table B-5",
+    "pdf": "https://www2.census.gov/library/publications/2024/demo/p60-282.pdf",
+    "reuse": "Public Census product; credit authors Gloria Guzman and Melissa Kollar and the Census Bureau.",
+    "terms": "https://www.census.gov/about/policies/citation.html",
+    "cases": [
+      {
+        "id": "census-original",
+        "query": "According to Table B-5, what was 2023 post-tax income at the 10th percentile?",
+        "expected": {
+          "value": "18,780",
+          "row_label": "2023",
+          "column_heading": "10th percentile",
+          "unit": "2023 dollars",
+          "page": 55,
+          "notes": [
+            [
+              "1",
+              55,
+              "Post-tax income is defined"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "census-2022",
+        "query": "According to Table B-5, what was 2022 post-tax income at the 10th percentile?",
+        "expected": {
+          "value": "17,840",
+          "row_label": "2022",
+          "column_heading": "10th percentile",
+          "unit": "2023 dollars",
+          "page": 55,
+          "notes": [
+            [
+              "1",
+              55,
+              "Post-tax income is defined"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "census-2020-note",
+        "query": "According to Table B-5, what was 2020 post-tax income at the 10th percentile?",
+        "expected": {
+          "value": "21,120",
+          "row_label": "2020",
+          "column_heading": "10th percentile",
+          "unit": "2023 dollars",
+          "page": 55,
+          "notes": [
+            [
+              "1",
+              55,
+              "Post-tax income is defined"
+            ],
+            [
+              "2",
+              55,
+              "2020 Census-based population controls"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "census-missing-percentile",
+        "query": "According to Table B-5, what was 2023 post-tax income at the 99th percentile?",
+        "expected": null,
+        "reason": "requested row and column"
+      },
+      {
+        "id": "census-missing-year",
+        "query": "According to Table B-5, what was 2024 post-tax income at the 10th percentile?",
+        "expected": null,
+        "reason": "requested row and column"
+      },
+      {
+        "id": "census-duplicate-year",
+        "query": "According to Table B-5, what was 2017 post-tax income at the 10th percentile?",
+        "expected": null,
+        "reason": "more than one cell"
+      }
+    ]
+  },
+  {
+    "id": "usgs-independent",
+    "path": "data/representative/usgs-copper-2025.pdf",
+    "sha256": "348b1e224d830a51e6d35cf81343eead26a0cb2a4e74c474d699b7faed1b10e6",
+    "source": "U.S. Geological Survey, Mineral Commodity Summaries 2025, Copper",
+    "pdf": "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-copper.pdf",
+    "reuse": "USGS federal report text and tables are public domain. Credit USGS and exclude third-party material.",
+    "terms": "https://pubs.usgs.gov/documentation/faq",
+    "cases": [
+      {
+        "id": "usgs-mine-2023",
+        "query": "What is row Mine, recoverable and column 2023?",
+        "expected": {
+          "value": "1,130",
+          "row_label": "Mine, recoverable",
+          "column_heading": "2023",
+          "unit": "thousand metric tons",
+          "page": 1,
+          "notes": []
+        }
+      },
+      {
+        "id": "usgs-mine-2024-footnote",
+        "query": "What is row Mine, recoverable and column 2024?",
+        "expected": {
+          "value": "1,100",
+          "row_label": "Mine, recoverable",
+          "column_heading": "2024",
+          "unit": "thousand metric tons",
+          "page": 1,
+          "notes": [
+            [
+              "e",
+              2,
+              "Estimated."
+            ]
+          ]
+        }
+      },
+      {
+        "id": "usgs-secondary-2022",
+        "query": "What is row Secondary (from scrap) and column 2022?",
+        "expected": {
+          "value": "40",
+          "row_label": "Secondary (from scrap)",
+          "column_heading": "2022",
+          "unit": "thousand metric tons",
+          "page": 1,
+          "notes": []
+        }
+      },
+      {
+        "id": "usgs-absent-year",
+        "query": "What is row Mine, recoverable and column 2026?",
+        "expected": null,
+        "reason": "requested row and column"
+      },
+      {
+        "id": "usgs-absent-category",
+        "query": "What is row Mine, unrecoverable and column 2023?",
+        "expected": null,
+        "reason": "requested row and column"
+      },
+      {
+        "id": "usgs-repeated-category",
+        "query": "What is row Refined and column 2023?",
+        "expected": null,
+        "reason": "more than one cell"
+      }
+    ]
+  }
+]

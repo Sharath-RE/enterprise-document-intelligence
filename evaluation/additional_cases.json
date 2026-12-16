@@ -1,0 +1,54 @@
+{
+  "answerable": [
+    {
+      "query": "explain constructor and instance attributes",
+      "expected_page": 4,
+      "expected_text": "T016"
+    },
+    {
+      "query": "how do window functions differ from SQL aggregates",
+      "expected_page": 5,
+      "expected_text": "T032"
+    },
+    {
+      "query": "how can tree ensembles be regularized",
+      "expected_page": 6,
+      "expected_text": "T049"
+    },
+    {
+      "query": "what prevents gradients from shrinking or blowing up",
+      "expected_page": 8,
+      "expected_text": "T069"
+    },
+    {
+      "query": "how are logits turned into probabilities during next-token prediction",
+      "expected_page": 10,
+      "expected_text": "T093"
+    },
+    {
+      "query": "how should I measure time until the first generated token",
+      "expected_page": 11,
+      "expected_text": "T112"
+    },
+    {
+      "query": "how do recall at k and mean reciprocal rank measure retrieval",
+      "expected_page": 13,
+      "expected_text": "T129"
+    },
+    {
+      "query": "how should a tool-using agent avoid infinite loops",
+      "expected_page": 14,
+      "expected_text": "T143"
+    },
+    {
+      "query": "how does FastAPI validate request and response models",
+      "expected_page": 15,
+      "expected_text": "T152"
+    }
+  ],
+  "missing": [
+    "What is the interviewer's email address for the FastAPI role?",
+    "What is the exact salary for the hybrid search position?",
+    "Who approved the Zephyrium reimbursement voucher?"
+  ]
+}

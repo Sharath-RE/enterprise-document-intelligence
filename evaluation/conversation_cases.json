@@ -1,0 +1,77 @@
+{
+  "source": {
+    "title": "Hubble Space Telescope \u2014 An Overview",
+    "credit": "NASA / Goddard Space Flight Center",
+    "pdf": "https://www.nasa.gov/wp-content/uploads/2015/02/hst_overview_fact_sheet.pdf",
+    "reuse": "Local factual use with NASA credit. The benchmark uses text only. NASA identifiers and third-party media have separate terms.",
+    "terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "path": "data/representative/nasa-hubble.pdf",
+    "sha256": "2440009831defa78d7d54226a23c9ab7ca5380196fb4ea974fd5d6fa911c5ca8"
+  },
+  "dialogues": [
+    {
+      "id": "omitted-topic",
+      "turns": [
+        {
+          "query": "Summarise this report in five points.",
+          "expect": "summary"
+        },
+        {
+          "query": "What happened to the telescope's seeing conditions from day to day?",
+          "expect": "supported_answer",
+          "page": 2,
+          "anchor": "seeing conditions do not change from day to day or even orbit to orbit",
+          "omitted_from_summary": true
+        },
+        {
+          "query": "Where does it say that?",
+          "expect": "source",
+          "page": 2,
+          "anchor": "seeing conditions do not change from day to day or even orbit to orbit"
+        }
+      ]
+    },
+    {
+      "id": "point-3",
+      "turns": [
+        {
+          "query": "Summarise this report in five points.",
+          "expect": "summary"
+        },
+        {
+          "query": "Explain point 3",
+          "expect": "point",
+          "number": 3,
+          "page": 2,
+          "anchor": "Hubble has three Fine Guidance Sensors"
+        }
+      ]
+    },
+    {
+      "id": "ambiguous",
+      "turns": [
+        {
+          "query": "Summarise this report in five points.",
+          "expect": "summary"
+        },
+        {
+          "query": "Where does it say that?",
+          "expect": "clarification"
+        }
+      ]
+    },
+    {
+      "id": "unanswerable",
+      "turns": [
+        {
+          "query": "What happened to the telescope's replacement budget?",
+          "expect": "abstention"
+        },
+        {
+          "query": "Where does it say that?",
+          "expect": "previous_abstention"
+        }
+      ]
+    }
+  ]
+}

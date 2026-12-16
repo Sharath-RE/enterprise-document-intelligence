@@ -1,0 +1,273 @@
+[
+  {
+    "id": "local-equipment",
+    "split": "development_local",
+    "path": "equipment_return_checklist.pdf",
+    "sha256": "2b6cb37e6d7d727f8f134bc9843093069719c3703282e3d7e9cf26089e18424a",
+    "source": {
+      "title": "Equipment Return Checklist",
+      "credit": "Owner supplied project synthetic PDF",
+      "reuse": "Project-created synthetic example"
+    },
+    "cases": [
+      {
+        "id": "equipment-where",
+        "query": "Where should I take the laptop when I’m done with it?",
+        "expected": {
+          "page": 1,
+          "anchors": [
+            "pack the laptop and its charger in the carry case",
+            "return the packed case to the IT service desk"
+          ],
+          "answer_phrases": [
+            "IT service desk"
+          ]
+        }
+      },
+      {
+        "id": "equipment-when",
+        "query": "When is the laptop return due?",
+        "expected": null
+      }
+    ]
+  },
+  {
+    "id": "nist-cloud",
+    "split": "development_public",
+    "path": "data/representative/nist-cloud.pdf",
+    "sha256": "ce9e4ccb11c5251741807b1c19616a31a120c316365713b262ccf38385fed520",
+    "source": {
+      "title": "The NIST Definition of Cloud Computing (SP 800-145)",
+      "credit": "Peter Mell and Timothy Grance, NIST",
+      "pdf": "https://www.govinfo.gov/content/pkg/GOVPUB-C13-PURL-gpo17628/pdf/GOVPUB-C13-PURL-gpo17628.pdf",
+      "reuse": "Page 5 says voluntary nongovernmental use is allowed and the publication is not subject to copyright. Attribution is requested.",
+      "terms": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf#page=5"
+    },
+    "cases": [
+      {
+        "id": "nist-count",
+        "query": "How many service models are listed?",
+        "expected": {
+          "page": 6,
+          "anchors": [
+            "three service models"
+          ],
+          "answer_phrases": [
+            "three service models"
+          ]
+        }
+      },
+      {
+        "id": "nist-missing-count",
+        "query": "How many subscription billing models are listed?",
+        "expected": null
+      },
+      {
+        "id": "nist-hybrid",
+        "query": "What does NIST say a hybrid cloud is composed of?",
+        "expected": {
+          "page": 7,
+          "anchors": [
+            "composition of two or more distinct cloud infrastructures"
+          ],
+          "answer_phrases": [
+            "two or more distinct cloud infrastructures"
+          ]
+        }
+      },
+      {
+        "id": "nist-hybrid-fee",
+        "query": "What is the onboarding fee for a hybrid cloud deployment?",
+        "expected": null
+      },
+      {
+        "id": "nist-use",
+        "query": "Can nongovernmental organizations use this publication voluntarily?",
+        "expected": {
+          "page": 5,
+          "anchors": [
+            "nongovernmental organizations on a voluntary basis"
+          ],
+          "answer_phrases": [
+            "voluntary"
+          ]
+        }
+      },
+      {
+        "id": "nist-measurement",
+        "query": "How frequently must measured service poll resource usage?",
+        "expected": null
+      }
+    ],
+    "probes": [
+      {
+        "task": "summary",
+        "params": {
+          "count": 5
+        },
+        "page": 7,
+        "anchors": [
+          "hybrid cloud"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "census-income",
+    "split": "held_out_public",
+    "path": "data/representative/census-income.pdf",
+    "sha256": "e6cf145cb10b5d037f5e77fa199d2e558bfe24f76273f385e9767c2eabba1cbf",
+    "source": {
+      "title": "Income in the United States: 2023 (P60-282)",
+      "credit": "Gloria Guzman and Melissa Kollar, U.S. Census Bureau",
+      "pdf": "https://www2.census.gov/library/publications/2024/demo/p60-282.pdf",
+      "reuse": "Public Census statistical publication. Credit the authors and Census Bureau per the report's suggested citation. Evaluation uses text and table facts and does not reuse seals or graphics.",
+      "terms": "https://www.census.gov/about/policies/citation.html"
+    },
+    "cases": [
+      {
+        "id": "census-income-2023",
+        "query": "What was the median household income in 2023 according to the report highlights?",
+        "expected": {
+          "page": 7,
+          "anchors": [
+            "median household income was $80,610 in 2023"
+          ],
+          "answer_phrases": [
+            "$80,610"
+          ]
+        }
+      },
+      {
+        "id": "census-income-2024",
+        "query": "What was median household income for calendar year 2024?",
+        "expected": null
+      },
+      {
+        "id": "census-post-tax",
+        "query": "How is post-tax income defined?",
+        "expected": {
+          "page": 49,
+          "anchors": [
+            "post-tax income is defined as money income net of federal and state taxes and credits, payroll taxes"
+          ],
+          "answer_phrases": [
+            "money income net of federal and state taxes and credits",
+            "payroll taxes"
+          ]
+        }
+      },
+      {
+        "id": "census-post-tax-missing",
+        "query": "What is the post-tax income of the individual household whose ID is 7281?",
+        "expected": null
+      },
+      {
+        "id": "census-table",
+        "query": "According to Table B-5, what was 2023 post-tax income at the 10th percentile?",
+        "expected": {
+          "page": 55,
+          "anchors": [
+            "18,780 31,830 43,840"
+          ],
+          "answer_phrases": [
+            "18,780"
+          ]
+        }
+      },
+      {
+        "id": "census-table-missing",
+        "query": "According to Table B-5, what was 2023 post-tax income at the 99th percentile?",
+        "expected": null
+      },
+      {
+        "id": "census-confidence",
+        "query": "How does the sources and accuracy appendix qualify the 90 percent confidence level?",
+        "expected": {
+          "page": 56,
+          "anchors": [
+            "90 percent confidence level unless otherwise noted"
+          ],
+          "answer_phrases": [
+            "unless otherwise noted"
+          ]
+        }
+      },
+      {
+        "id": "census-confidence-missing",
+        "query": "What is the preregistration ID of the 90 percent significance tests?",
+        "expected": null
+      }
+    ],
+    "probes": [
+      {
+        "task": "summary",
+        "params": {
+          "count": 5
+        },
+        "page": 56,
+        "anchors": [
+          "90 percent confidence level unless otherwise noted"
+        ]
+      },
+      {
+        "task": "findings",
+        "page": 7,
+        "anchors": [
+          "median household income was $80,610 in 2023"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nasa-hubble",
+    "split": "held_out_public",
+    "path": "data/representative/nasa-hubble.pdf",
+    "sha256": "2440009831defa78d7d54226a23c9ab7ca5380196fb4ea974fd5d6fa911c5ca8",
+    "source": {
+      "title": "Hubble Space Telescope — An Overview",
+      "credit": "NASA / Goddard Space Flight Center",
+      "pdf": "https://www.nasa.gov/wp-content/uploads/2015/02/hst_overview_fact_sheet.pdf",
+      "reuse": "Local factual use with NASA credit. The benchmark uses text only. NASA identifiers and third-party media have separate terms.",
+      "terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+    },
+    "cases": [
+      {
+        "id": "nasa-mirror",
+        "query": "What is the diameter of Hubble’s primary mirror?",
+        "expected": {
+          "page": 1,
+          "anchors": [
+            "94.5 inches (2.4 m) in diameter"
+          ],
+          "answer_phrases": [
+            "94.5 inches"
+          ]
+        }
+      },
+      {
+        "id": "nasa-mirror-missing",
+        "query": "What is the replacement cost of Hubble’s primary mirror?",
+        "expected": null
+      },
+      {
+        "id": "nasa-seeing",
+        "query": "How do Hubble’s seeing conditions change from day to day?",
+        "expected": {
+          "page": 2,
+          "anchors": [
+            "seeing conditions do not change from day to day"
+          ],
+          "answer_phrases": [
+            "do not change"
+          ]
+        }
+      },
+      {
+        "id": "nasa-seeing-missing",
+        "query": "What specific numerical seeing uncertainty does NASA give for Hubble’s day-to-day observations?",
+        "expected": null
+      }
+    ]
+  }
+]

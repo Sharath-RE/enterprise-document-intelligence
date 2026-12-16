@@ -1,0 +1,46 @@
+# Python and local tools
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+/htmlcov/
+/build/
+/dist/
+*.egg-info/
+
+# Private project material
+/audit.md
+README_INTERVIEW.md
+CODEX_PROJECT_PROMPT.md
+/private_notes/
+/phase_notes/
+/checkpoints/
+
+# Local documents, database, and generated output
+/uploads/
+/data/
+/training_data/
+/*.pdf
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db
+*.db-*
+/logs/
+*.log
+/output/
+/outputs/
+
+# Local environment and workspace settings
+.env
+.env.*
+/.vscode/
+/.idea/
+# Existing numbered files in the project root
+/[0-9]
+/[12][0-9]

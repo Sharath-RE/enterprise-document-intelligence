@@ -1,0 +1,34 @@
+* { box-sizing: border-box; }
+:root { font: 16px/1.55 system-ui, sans-serif; color: #182522; background: #eef3f0; }
+body { margin: 0; }
+header { background: #18392f; color: #fff; }
+.shell { width: min(1070px, calc(100% - 2rem)); margin: auto; }
+.brand { padding: 1rem 0; font-weight: 700; letter-spacing: .025em; display: flex; justify-content: space-between; align-items: center; }
+.sign-in { max-width: 400px; margin: 2rem auto; }
+main { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 1rem; align-items: start; padding-block: 2rem; }
+aside, .workspace { background: #fff; border: 1px solid #d9e4de; border-radius: 12px; padding: 1.45rem; }
+h1, h2, h3 { line-height: 1.2; margin-top: 0; }
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1.18rem; }
+h3 { font-size: 1rem; margin: 1.25rem 0 .4rem; }
+form { margin-bottom: 1.4rem; }
+label { display: block; font-size: .92rem; font-weight: 600; margin-bottom: .25rem; }
+input, select, textarea, button { font: inherit; }
+input, select, textarea { max-width: 100%; width: 100%; padding: .5rem; border: 1px solid #a8bab2; border-radius: 6px; background: white; color: inherit; margin-bottom: .8rem; }
+#external-field { margin-bottom: .9rem; }
+input[type="checkbox"] { width: auto; margin: 0 .25rem 0 0; }
+textarea { min-height: 5rem; resize: vertical; }
+button { display: inline-block; background: #186449; color: white; border: 0; border-radius: 7px; padding: .45rem .9rem; cursor: pointer; font-weight: 600; }
+button:disabled { opacity: .65; cursor: wait; }
+button.citation { background: #eaf3ee; color: #154834; font-size: .83rem; margin-bottom: .4rem; }
+:focus-visible { outline: 3px solid #297a65; outline-offset: 3px; }
+.muted { color: #496258; font-size: .9rem; }
+article { border-left: 3px solid #a7c8b8; padding: .6rem .9rem; background: #f6f9f7; margin: .55rem 0; border-radius: 0 7px 7px 0; overflow-wrap: anywhere; }
+article p { margin: .15rem 0 .55rem; }
+pre { white-space: pre-wrap; font: inherit; margin: .5rem 0 0; }
+[hidden] { display: none !important; }
+@media (max-width: 670px) {
+  main { grid-template-columns: 1fr; padding-block: 1rem; }
+}
+
+.table-preview { white-space: pre; overflow-x: auto; font-family: monospace; }

@@ -1,0 +1,316 @@
+{
+  "train": [
+    [
+      "train-freezer",
+      "cold",
+      [
+        "Store the biological specimen in a freezer to keep it frozen.",
+        "Biological specimens need refrigeration and cold storage.",
+        "Chill the sample immediately; keep it frozen until processing."
+      ]
+    ],
+    [
+      "train-food-storage",
+      "cold",
+      [
+        "Refrigerate the dessert to keep the cream cold.",
+        "Freeze leftovers during long storage so they stay chilled.",
+        "How can I prevent this mixture warming up? Keep it chilled."
+      ]
+    ],
+    [
+      "train-room-moisture",
+      "moisture",
+      [
+        "A dehumidifier removes moisture from damp air.",
+        "Humidity can leave a wall damp and promote mildew.",
+        "To dry condensation from surfaces, ventilate the humid room."
+      ]
+    ],
+    [
+      "train-cabinet-moisture",
+      "moisture",
+      [
+        "Unwanted water makes a storage compartment damp.",
+        "Remove moisture with a drying packet to limit mold.",
+        "How do I reduce condensation and humidity in a cabinet?"
+      ]
+    ],
+    [
+      "train-transit-schedule",
+      "timing",
+      [
+        "The shuttle departs according to a schedule timetable.",
+        "A departure time says when the trip begins.",
+        "Which hour does the morning route start and when will it leave?"
+      ]
+    ],
+    [
+      "train-venue-hours",
+      "timing",
+      [
+        "The performance begins at its scheduled start time.",
+        "Read the timetable to find when the lecture starts.",
+        "Opening hours show the time a session starts."
+      ]
+    ],
+    [
+      "train-electric-backup",
+      "power",
+      [
+        "A battery supplies electricity when the main power fails.",
+        "Backup generators power the equipment during an outage.",
+        "How can an electrical device stay powered if service is interrupted?"
+      ]
+    ],
+    [
+      "train-mobile-device",
+      "power",
+      [
+        "Recharge a device battery using an electrical charger.",
+        "A handset needs electricity to stay powered.",
+        "Unplug the charger safely after the battery receives power."
+      ]
+    ],
+    [
+      "train-inner-directions",
+      "location",
+      [
+        "Follow the east corridor to find the correct entrance.",
+        "A location sign points toward the correct door and room.",
+        "Where should I go to find the entrance? Follow the route."
+      ]
+    ],
+    [
+      "train-outdoor-directions",
+      "location",
+      [
+        "A map shows the route toward the entrance gate.",
+        "To reach the venue, turn west at the sign and follow the corridor.",
+        "Determine the location of the entrance to find the building."
+      ]
+    ]
+  ],
+  "validation": {
+    "passages": [
+      [
+        "val-lichen",
+        "Lichen archive",
+        "Keep rare lichen samples frozen in the display freezer between examinations."
+      ],
+      [
+        "val-maps",
+        "Map restoration",
+        "The manuscript room limits humidity with a moisture-absorbing unit."
+      ],
+      [
+        "val-kayak",
+        "Kayak rota",
+        "The harbor excursion departs at noon according to the printed timetable."
+      ],
+      [
+        "val-instrument",
+        "Instrument continuity",
+        "An outage triggers a battery that supplies electricity to the instrument."
+      ],
+      [
+        "val-birding",
+        "Birding blind",
+        "The blind entrance is at the end of the west corridor by the marsh sign."
+      ]
+    ],
+    "cases": [
+      [
+        "val-c1",
+        "How do we keep the specimens chilled?",
+        "val-lichen"
+      ],
+      [
+        "val-c2",
+        "What must stay cold in storage?",
+        "val-lichen"
+      ],
+      [
+        "val-m1",
+        "What addresses condensation and damp air?",
+        "val-maps"
+      ],
+      [
+        "val-m2",
+        "How is moisture limited around manuscripts?",
+        "val-maps"
+      ],
+      [
+        "val-t1",
+        "When will the harbor excursion begin?",
+        "val-kayak"
+      ],
+      [
+        "val-t2",
+        "Where do I find the scheduled start time?",
+        "val-kayak"
+      ],
+      [
+        "val-p1",
+        "Can this device stay powered when service is interrupted?",
+        "val-instrument"
+      ],
+      [
+        "val-p2",
+        "What happens when main power fails?",
+        "val-instrument"
+      ],
+      [
+        "val-l1",
+        "How do I find the door to the observer hide?",
+        "val-birding"
+      ],
+      [
+        "val-l2",
+        "Which route leads to the bird observation entrance?",
+        "val-birding"
+      ],
+      [
+        "val-n1",
+        "What is the membership fee for the kayak club?",
+        null
+      ],
+      [
+        "val-n2",
+        "Who invented the moisture-absorbing unit?",
+        null
+      ],
+      [
+        "val-n3",
+        "How long is the battery warranty?",
+        null
+      ],
+      [
+        "val-n4",
+        "Does the excursion have a refund deadline?",
+        null
+      ]
+    ]
+  },
+  "test": {
+    "passages": [
+      [
+        "test-juice",
+        "Orchard sampling",
+        "The orchard keeps its tasting juice cold in a refrigerated cabinet."
+      ],
+      [
+        "test-ceramics",
+        "Kiln gallery",
+        "A dryer removes moisture so condensation cannot damage the displayed clay models."
+      ],
+      [
+        "test-ferry",
+        "River observatory",
+        "The evening observation boat leaves the pier at 6:40 on its published schedule."
+      ],
+      [
+        "test-beacon",
+        "Trail beacon",
+        "During an electricity outage a reserve generator supplies the trail beacon."
+      ],
+      [
+        "test-museum",
+        "Old mill exhibit",
+        "Use the north door along the cobbled path to enter the mill exhibit."
+      ],
+      [
+        "test-seed",
+        "Seed lending desk",
+        "Patrons must record each seed packet in a paper ledger when borrowing it."
+      ]
+    ],
+    "cases": [
+      [
+        "test-c1",
+        "How is the juice kept chilled?",
+        "test-juice"
+      ],
+      [
+        "test-c2",
+        "Which cabinet prevents the drinks from warming up?",
+        "test-juice"
+      ],
+      [
+        "test-m1",
+        "How does the gallery handle damp air and humidity?",
+        "test-ceramics"
+      ],
+      [
+        "test-m2",
+        "What prevents condensation from harming the models?",
+        "test-ceramics"
+      ],
+      [
+        "test-t1",
+        "At what time does the evening trip depart?",
+        "test-ferry"
+      ],
+      [
+        "test-t2",
+        "When does the boat start its route?",
+        "test-ferry"
+      ],
+      [
+        "test-p1",
+        "How does the beacon stay powered if regular service fails?",
+        "test-beacon"
+      ],
+      [
+        "test-p2",
+        "What is the backup source of electrical power?",
+        "test-beacon"
+      ],
+      [
+        "test-l1",
+        "Where is the exhibit entrance?",
+        "test-museum"
+      ],
+      [
+        "test-l2",
+        "What route should I follow toward the mill?",
+        "test-museum"
+      ],
+      [
+        "test-s1",
+        "Where are people supposed to record seed packets?",
+        "test-seed"
+      ],
+      [
+        "test-s2",
+        "What must a borrower write in the ledger?",
+        "test-seed"
+      ],
+      [
+        "test-n1",
+        "What is the ticket price for the mill exhibit?",
+        null
+      ],
+      [
+        "test-n2",
+        "What model number is the reserve generator?",
+        null
+      ],
+      [
+        "test-n3",
+        "Who is the owner of the refrigerated cabinet?",
+        null
+      ],
+      [
+        "test-n4",
+        "Is there a penalty for keeping seeds?",
+        null
+      ],
+      [
+        "test-n5",
+        "How many people can fit on the evening boat?",
+        null
+      ]
+    ]
+  }
+}

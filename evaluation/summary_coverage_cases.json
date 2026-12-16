@@ -1,0 +1,232 @@
+{
+  "source": {
+    "title": "Science Partnership Between U.S. Geological Survey and the Lower Elwha Klallam Tribe: Understanding the Elwha River Dam Removal Project",
+    "credit": "Jeffrey J. Duda, Matt M. Beirne, Jonathan A. Warrick, and Christopher S. Magirl, U.S. Geological Survey Fact Sheet 2018-3025",
+    "publication": "https://pubs.usgs.gov/publication/fs20183025",
+    "pdf": "https://pubs.usgs.gov/fs/2018/3025/fs20183025.pdf",
+    "reuse": "Public-domain USGS publication text with attribution. Evaluation uses report text only. Photographs marked used with permission are excluded from reuse.",
+    "terms": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "path": "data/representative/usgs-elwha-dam-removal.pdf",
+    "sha256": "b4687ef7db2f88eef575b57acc3e2f6e396d11d7b13bd240a3d11e7fd91c75d7"
+  },
+  "unavailable_pages": [],
+  "facts": [
+    {
+      "id": "dams-removed",
+      "claim": "Two hydroelectric dams were removed in 2011–14 for ecosystem restoration.",
+      "evidence": [
+        {
+          "pages": [
+            1
+          ],
+          "anchors": [
+            "two large hydroelectric dams",
+            "removed during 2011 to 2014",
+            "restore the river ecosystem"
+          ]
+        }
+      ],
+      "qualifications": []
+    },
+    {
+      "id": "sediment-release",
+      "claim": "Roughly two-thirds of the 21 million cubic meters held behind the dams was released downstream.",
+      "evidence": [
+        {
+          "pages": [
+            1
+          ],
+          "anchors": [
+            "21 million cubic meters of sediment",
+            "released downstream"
+          ]
+        }
+      ],
+      "qualifications": [
+        {
+          "pages": [
+            1
+          ],
+          "anchors": [
+            "roughly two-thirds",
+            "contained behind the dams"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-salmon",
+      "claim": "Salmon are returning upstream of the former dams.",
+      "evidence": [
+        {
+          "pages": [
+            1
+          ],
+          "anchors": [
+            "salmon are returning",
+            "upstream of the former dams"
+          ]
+        }
+      ],
+      "qualifications": []
+    },
+    {
+      "id": "estuary-freshwater",
+      "claim": "New sediment deposits eliminated tidal influence and converted most of the old estuary to freshwater-dominated habitat.",
+      "evidence": [
+        {
+          "pages": [
+            2
+          ],
+          "anchors": [
+            "large sediment deposits",
+            "eliminating the tidal influence",
+            "freshwater-dominated habitat"
+          ]
+        }
+      ],
+      "qualifications": [
+        {
+          "pages": [
+            2
+          ],
+          "anchors": [
+            "most of the",
+            "old estuary"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plant-response",
+      "claim": "Pioneer vegetation expanded while total plant species richness and relative density stayed stable.",
+      "evidence": [
+        {
+          "pages": [
+            3
+          ],
+          "anchors": [
+            "amount of pioneer vegetation increased"
+          ]
+        }
+      ],
+      "qualifications": [
+        {
+          "pages": [
+            3
+          ],
+          "anchors": [
+            "total plant species richness and relative density was stable"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "benthic-response",
+      "claim": "Benthic invertebrates declined in different seasons, attributed to sediment deposition as a likely cause.",
+      "evidence": [
+        {
+          "pages": [
+            3
+          ],
+          "anchors": [
+            "benthic invertebrates declined",
+            "across seasons"
+          ]
+        }
+      ],
+      "qualifications": [
+        {
+          "pages": [
+            3
+          ],
+          "anchors": [
+            "likely due to sediment deposition"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coast-reversal",
+      "claim": "After dam removal, the prior erosion trend reversed and broad new beaches and an estuary complex formed.",
+      "evidence": [
+        {
+          "pages": [
+            3
+          ],
+          "anchors": [
+            "changed this erosional trend",
+            "new beaches and a new estuary complex"
+          ]
+        }
+      ],
+      "qualifications": []
+    },
+    {
+      "id": "kelp-near-mouth",
+      "claim": "Turbidity reduced light and kelp and algae declined in most places near the mouth.",
+      "evidence": [
+        {
+          "pages": [
+            4
+          ],
+          "anchors": [
+            "increased turbidity decreased light availability to kelp and algae",
+            "significant decline in abundance"
+          ]
+        }
+      ],
+      "qualifications": [
+        {
+          "pages": [
+            4
+          ],
+          "anchors": [
+            "in most places near the river mouth"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other-taxa-seafloor",
+      "claim": "For some other taxa significant changes were observed only where sediment accumulated on the seafloor.",
+      "evidence": [
+        {
+          "pages": [
+            4
+          ],
+          "anchors": [
+            "for other taxa like clams",
+            "significant changes were seen"
+          ]
+        }
+      ],
+      "qualifications": [
+        {
+          "pages": [
+            4
+          ],
+          "anchors": [
+            "only when the sediment accumulated on the seafloor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crab-fishery",
+      "claim": "Dungeness crab returned along the new delta and a productive fishery resumed.",
+      "evidence": [
+        {
+          "pages": [
+            4
+          ],
+          "anchors": [
+            "return of abundant dungeness crab",
+            "allowed a productive fishery to resume"
+          ]
+        }
+      ],
+      "qualifications": []
+    }
+  ]
+}

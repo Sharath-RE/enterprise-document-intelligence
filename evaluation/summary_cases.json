@@ -1,0 +1,224 @@
+{
+  "source": {
+    "title": "Estimated Water Withdrawals and Use in Puerto Rico, 2015",
+    "credit": "U.S. Geological Survey",
+    "pdf": "https://pubs.usgs.gov/of/2021/1060/ofr20211060.pdf",
+    "terms": "https://pubs.usgs.gov/documentation/faq",
+    "reuse": "Public-domain USGS publication text with agency credit.",
+    "path": "data/representative/usgs-puerto-rico-water.pdf",
+    "sha256": "c0575e6baecda7f52d5091ea9c55f1f16a527944771f0d44e822018bd81fbf66"
+  },
+  "unavailable_pages": [
+    6,
+    10
+  ],
+  "facts": [
+    {
+      "id": "total-2015",
+      "claim": "About 2,372 Mgal/d in 2015, estimated, lowest since 1990.",
+      "evidence": [
+        {
+          "pages": [
+            11,
+            44
+          ],
+          "anchors": [
+            "2,372 Mgal/d"
+          ]
+        }
+      ],
+      "qualifications": [
+        {
+          "pages": [
+            11,
+            44
+          ],
+          "anchors": [
+            "estimated",
+            "since 1990"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fresh-and-saline",
+      "claim": "671 Mgal/d freshwater and 1,701 Mgal/d saline in 2015.",
+      "evidence": [
+        {
+          "pages": [
+            11
+          ],
+          "anchors": [
+            "freshwater withdrawals were 671",
+            "saline-water withdrawals were 1,701"
+          ]
+        }
+      ],
+      "qualifications": []
+    },
+    {
+      "id": "supply-and-irrigation",
+      "claim": "Public supply and irrigation accounted for 98 percent of freshwater withdrawals combined.",
+      "evidence": [
+        {
+          "pages": [
+            11,
+            22,
+            44
+          ],
+          "anchors": [
+            "public-supply",
+            "irrigation",
+            "98 percent"
+          ]
+        }
+      ],
+      "qualifications": []
+    },
+    {
+      "id": "thermoelectric-saline-exception",
+      "claim": "Categories count freshwater withdrawals, except thermoelectric power includes both saline and freshwater.",
+      "evidence": [
+        {
+          "pages": [
+            12
+          ],
+          "anchors": [
+            "all categories",
+            "freshwater withdrawals"
+          ]
+        }
+      ],
+      "qualifications": [
+        {
+          "pages": [
+            12
+          ],
+          "anchors": [
+            "except thermoelectric power",
+            "both saline and freshwater"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delivery-geography",
+      "claim": "The population served is estimated by place of delivery, which need not be the withdrawal municipality.",
+      "evidence": [
+        {
+          "pages": [
+            12
+          ],
+          "anchors": [
+            "population served was estimated",
+            "where the water was delivered"
+          ]
+        }
+      ],
+      "qualifications": [
+        {
+          "pages": [
+            12
+          ],
+          "anchors": [
+            "not necessarily",
+            "where the withdrawal took place"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "industry-scope",
+      "claim": "Industrial use in this report is limited to self-supplied industrial fresh groundwater withdrawals.",
+      "evidence": [
+        {
+          "pages": [
+            39
+          ],
+          "anchors": [
+            "industrial use refers",
+            "groundwater withdrawals"
+          ]
+        }
+      ],
+      "qualifications": [
+        {
+          "pages": [
+            39
+          ],
+          "anchors": [
+            "self-supplied",
+            "withdrawals only"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cooling-decline",
+      "claim": "Saline-water withdrawals associated with cooling fell 25 percent from 2010 to 2015.",
+      "evidence": [
+        {
+          "pages": [
+            11,
+            44
+          ],
+          "anchors": [
+            "saline-water withdrawals",
+            "25 percent",
+            "from 2010 to 2015"
+          ]
+        }
+      ],
+      "qualifications": []
+    },
+    {
+      "id": "cooling-split",
+      "claim": "About 1,689 Mgal/d of saline water was from once-through facilities, compared with only 12 Mgal/d from one recirculating facility.",
+      "evidence": [
+        {
+          "pages": [
+            39
+          ],
+          "anchors": [
+            "about 1,689 Mgal/d",
+            "facilities equipped with"
+          ]
+        },
+        {
+          "pages": [
+            44
+          ],
+          "anchors": [
+            "once-through cooling"
+          ]
+        }
+      ],
+      "qualifications": [
+        {
+          "pages": [
+            44
+          ],
+          "anchors": [
+            "only 12 Mgal/d",
+            "recirculating cooling systems"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "overall-decline",
+      "claim": "Total withdrawals in 2015 were 21 percent less than in 2010.",
+      "evidence": [
+        {
+          "pages": [
+            44
+          ],
+          "anchors": [
+            "total withdrawals in 2015 were 21 percent less than in 2010"
+          ]
+        }
+      ],
+      "qualifications": []
+    }
+  ]
+}
