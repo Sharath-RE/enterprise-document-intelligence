@@ -1,4 +1,4 @@
-"""Evaluate frozen follow-up dialogues through signed-in loopback HTTP."""
+"""Evaluate frozen follow-up dialogues through local loopback HTTP."""
 import argparse
 import json
 from collections import Counter

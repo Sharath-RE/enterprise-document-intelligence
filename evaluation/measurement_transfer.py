@@ -1,4 +1,4 @@
-"""Run the frozen measurement questions over the default signed-in reviewer."""
+"""Run the frozen measurement questions over the default local reviewer."""
 import argparse
 import json
 from hashlib import sha256

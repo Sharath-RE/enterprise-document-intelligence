@@ -1,4 +1,4 @@
-"""Check Waitress startup, sign-in, PDF review and persistence across a restart."""
+"""Check Waitress startup, PDF review and persistence across a restart."""
 import argparse
 import json
 import os
@@ -14,7 +14,8 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
-from tests.pdf_fixture import make_pdf
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
+from pdf_fixture import make_pdf
 
 
 def available_port():
@@ -23,11 +24,9 @@ def available_port():
         return listener.getsockname()[1]
 
 
-def check(port, token, restart):
-    def request(path, body=None, *, expected=200, authenticated=True, kind="application/json"):
+def check(port, restart):
+    def request(path, body=None, *, expected=200, kind="application/json"):
         headers = {"Content-Type": kind, "X-Filename": "inventory.pdf"}
-        if authenticated:
-            headers["Authorization"] = "Bearer " + token
         try:
             with urlopen(Request(f"http://127.0.0.1:{port}" + path, body, headers), timeout=8) as response:
                 assert response.status == expected
@@ -40,16 +39,15 @@ def check(port, token, restart):
         deadline = monotonic() + 25
         while monotonic() < deadline:
             try:
-                assert json.loads(request("/ready", authenticated=False))["status"] == "ready"
+                assert json.loads(request("/ready"))["status"] == "ready"
                 return
             except URLError:
                 sleep(0.2)
         raise RuntimeError("Waitress never became ready.")
 
     ready()
-    assert json.loads(request("/health", authenticated=False))["status"] == "ok"
-    assert b'id="pdf-preview"' in request("/", authenticated=False)
-    request("/api/documents", expected=401, authenticated=False)
+    assert json.loads(request("/health"))["status"] == "ok"
+    assert b'id="pdf-preview"' in request("/")
     source = "The program includes twelve cabinets."
     pdf = make_pdf("Inventory reference.", source)
     document = json.loads(request("/api/documents", pdf, expected=201, kind="application/pdf"))
@@ -68,8 +66,8 @@ def check(port, token, restart):
     ready()
     review()
     assert json.loads(request("/api/documents"))[0]["id"] == document["id"]
-    return {"health_ready": True, "anonymous_status": 401, "authenticated_review": True,
-            "citation_physical_page": 2, "same_pdf_and_account_after_restart": True}
+    return {"health_ready": True, "no_login_review": True,
+            "citation_physical_page": 2, "same_pdf_after_restart": True}
 
 
 def run_local():
@@ -77,8 +75,6 @@ def run_local():
         port = available_port()
         env = dict(os.environ, REVIEWER_DATABASE=str(Path(temp) / "review.sqlite3"),
                    REVIEWER_SEMANTIC_CHECKPOINT="", REVIEWER_TRAINED_RETRIEVER="", REVIEWER_OCR_CHECKPOINT="")
-        token = subprocess.check_output(
-            [sys.executable, "-m", "backend.app.server", "--create-user", "smoke"], env=env, text=True).strip()
         # Windows venv launchers can leave the actual server alive if the launcher is killed.
         # EOF reaches the server process itself and lets the launcher reap it.
         runner = (
@@ -104,7 +100,7 @@ def run_local():
                 process = start()
 
             try:
-                return check(port, token, restart)
+                return check(port, restart)
             finally:
                 stop(process)
 
@@ -119,10 +115,8 @@ def run_compose():
 
     compose("build", "reviewer")
     try:
-        token = compose("run", "--rm", "reviewer", "python", "-m", "backend.app.server",
-                        "--create-user", "smoke").strip()
         compose("up", "-d", "--wait")
-        return check(port, token, lambda: compose("up", "-d", "--force-recreate", "--wait"))
+        return check(port, lambda: compose("up", "-d", "--force-recreate", "--wait"))
     finally:
         compose("down", "--volumes")
 

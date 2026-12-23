@@ -3,12 +3,10 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from urllib.error import HTTPError
 from urllib.parse import quote
 
 from pypdf import PdfReader, PdfWriter
 
-from backend.app.store import DocumentStore
 from evaluation.representative import reviewer
 from tests.pdf_fixture import make_pdf, make_positioned_pdf
 
@@ -56,7 +54,6 @@ class TestStructuredReports(unittest.TestCase):
         temporary = self.enterContext(TemporaryDirectory())
         database = Path(temporary) / "review.sqlite3"
         self.http = self.enterContext(reviewer(database))
-        self.other = DocumentStore(database).create_user("other-owner")
         uploaded = self.http("/api/documents", report_fixture(), "application/pdf", "synthetic.pdf")
         self.route = "/api/documents/" + uploaded["id"]
 
@@ -91,7 +88,7 @@ class TestStructuredReports(unittest.TestCase):
             self.assertEqual("insufficient_evidence", answer["status"])
             self.assertEqual([], answer["citations"])
 
-    def test_result_keeps_reference_ranges_and_owner_scope(self):
+    def test_result_keeps_reference_ranges_and_document_scoped_followup(self):
         answer = self.ask("What is the CS-2 value on physical page 2?")
         self.assertEqual("84.2 mV", answer["answer"])
         self.assertEqual("recorded_result", answer["answer_method"])
@@ -101,9 +98,7 @@ class TestStructuredReports(unittest.TestCase):
         path = self.check_citation(answer["citations"][0], 2)
         followup = self.ask("Where does it say that?", previous_turn=answer["turn_id"])
         self.assertEqual(answer["citations"], followup["citations"])
-        with self.assertRaises(HTTPError) as denied:
-            self.http(path, token=self.other)
-        self.assertEqual(404, denied.exception.code)
+        self.assertIn(answer["citations"][0]["excerpt"], self.http(path)["excerpt"])
 
         other_result = self.ask("What is the result for CS-2 on page 3?")
         self.assertEqual("98.1 mV", other_result["answer"])

@@ -35,11 +35,8 @@ class TestAPI(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.database = Path(directory.name) / "test.sqlite3"
         self.app = create_app(self.database)
-        store = DocumentStore(self.database)
-        self.alice = store.create_user("alice")
-        self.bob = store.create_user("bob")
 
-    def request(self, path, method="GET", body=b"", content_type="", filename="", token=None):
+    def request(self, path, method="GET", body=b"", content_type="", filename="", headers=None):
         environ = {}
         setup_testing_defaults(environ)
         environ.update({
@@ -47,9 +44,8 @@ class TestAPI(unittest.TestCase):
             "CONTENT_TYPE": content_type, "CONTENT_LENGTH": str(len(body)),
             "HTTP_X_FILENAME": filename, "wsgi.input": BytesIO(body),
         })
-        access_token = self.alice if token is None else token
-        if access_token:
-            environ["HTTP_AUTHORIZATION"] = "Bearer " + access_token
+        for key, value in (headers or {}).items():
+            environ[key] = value
         response = {}
 
         def start(status, headers):
@@ -82,44 +78,84 @@ class TestAPI(unittest.TestCase):
         self.assertEqual(self.request("/")[0], 200)
         self.assertEqual(self.request("/api/documents", "POST", b"invalid", "application/pdf")[0], 422)
 
+    def test_dashboard_opens_without_login_ui_or_frontend_authorization_state(self):
+        _, page = self.request("/")
+        markup = page.decode("utf-8")
+        script = (Path(__file__).parents[1] / "backend/app/static/app.js").read_text(encoding="utf-8")
+        self.assertIn('<main class="shell" id="reviewer">', markup)
+        self.assertNotIn("id=\"credentials\"", markup)
+        self.assertNotIn("Access token", markup)
+        self.assertNotIn("Authorization", script)
+        self.assertIn("loadDocuments().catch", script)
 
-    def test_cross_user_denial_and_same_content_isolation(self):
+
+    def test_api_does_not_require_authorization_header(self):
         original = make_pdf("The approved budget was fifteen dollars.")
-        _, uploaded = self.request("/api/documents", "POST", original, "application/pdf", "alice.pdf")
+        _, uploaded = self.request("/api/documents", "POST", original, "application/pdf", "local.pdf")
         path = "/api/documents/" + uploaded["id"]
         _, result = self.request(path + "/review", "POST", b'{"task":"summary"}', "application/json")
         citation_path = path + "/citations/" + result["points"][0]["passage_id"]
-        self.assertEqual(self.request("/api/documents", token="")[0], 401)
-        self.assertEqual(self.request("/api/documents", token="invalid")[0], 401)
-        self.assertEqual(self.request("/api/documents", token=self.bob), (200, []))
+        self.assertEqual(self.request("/api/documents")[0], 200)
+        self.assertEqual(self.request("/api/documents")[1][0]["filename"], "local.pdf")
         for route in (path, path + "/pages/1", path + "/download", citation_path):
             with self.subTest(route=route):
-                self.assertEqual(self.request(route, token=self.bob)[0], 404)
-                self.assertEqual(self.request(route, token="")[0], 401)
-        self.assertEqual(
-            self.request(path + "/review", "POST", b'{"task":"summary"}',
-                         "application/json", token=self.bob)[0], 404,
-        )
-        self.assertEqual(self.request("/api/documents", "POST", original,
-                                      "application/pdf", token="")[0], 401)
-        self.assertEqual(self.request("/api/documents", "POST", original,
-                                      "application/pdf", "bob.pdf", token=self.bob)[0], 201)
-        self.assertEqual(self.request(path, token=self.alice)[1]["filename"], "alice.pdf")
-        self.assertEqual(self.request(path, token=self.bob)[1]["filename"], "bob.pdf")
+                self.assertEqual(self.request(route)[0], 200)
+        # Authorization is no longer interpreted as an application credential.
+        status, listing = self.request("/api/documents", headers={"HTTP_AUTHORIZATION": "Bearer obsolete"})
+        self.assertEqual(status, 200)
+        self.assertEqual(len(listing), 1)
 
-    def test_legacy_documents_require_explicit_assignment(self):
+    def test_legacy_owner_database_migrates_without_losing_pdf_bytes(self):
+        path = self.database.with_name("legacy.sqlite3")
+        original = make_pdf("The archive keeps a clear record of each item received.")
+        second_original = make_pdf("The local archive records each package before storage.")
+        connection = sqlite3.connect(path)
+        try:
+            connection.execute("CREATE TABLE users (username TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE)")
+            connection.execute("CREATE TABLE documents (owner TEXT NOT NULL REFERENCES users(username), document_id TEXT NOT NULL, filename TEXT NOT NULL, original BLOB NOT NULL, PRIMARY KEY(owner, document_id))")
+            connection.execute("INSERT INTO users VALUES ('one', 'private-digest')")
+            connection.execute("INSERT INTO users VALUES ('two', 'another-digest')")
+            connection.execute("INSERT INTO documents VALUES ('one', ?, ?, ?)", ("a" * 64, "first.pdf", original))
+            connection.execute("INSERT INTO documents VALUES ('two', ?, ?, ?)", ("a" * 64, "second.pdf", second_original))
+            connection.commit()
+        finally:
+            connection.close()
+        store = DocumentStore(path)
+        rows = store.list()
+        self.assertEqual(len(rows), 2)
+        self.assertEqual({row["filename"] for row in rows}, {"first.pdf", "second.pdf"})
+        self.assertEqual({store.get(row["id"])[1] for row in rows}, {original, second_original})
+        self.app = create_app(path)
+        for row in rows:
+            route = "/api/documents/" + row["id"]
+            self.assertEqual(self.request(route)[1]["id"], row["id"])
+            status, result = self.request(route + "/review", "POST", b'{"task":"summary","count":1}',
+                                          "application/json")
+            self.assertEqual(status, 200)
+            cite = result["points"][0]
+            source = self.request(route + "/citations/" + cite["passage_id"])
+            self.assertEqual(source[1]["document_id"], row["id"])
+        connection = sqlite3.connect(path)
+        try:
+            tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_schema WHERE type='table'")}
+            self.assertNotIn("users", tables)
+            self.assertEqual(connection.execute("PRAGMA foreign_key_check").fetchall(), [])
+        finally:
+            connection.close()
+
+    def test_unowned_legacy_schema_is_migrated_in_place(self):
         path = self.database.with_name("legacy.sqlite3")
         original = make_pdf("Legacy material.")
-        with sqlite3.connect(path) as connection:
+        connection = sqlite3.connect(path)
+        try:
             connection.execute("CREATE TABLE documents (document_id TEXT PRIMARY KEY, filename TEXT, original BLOB)")
             connection.execute("INSERT INTO documents VALUES (?, ?, ?)", ("legacy", "old.pdf", original))
-        connection.close()
+            connection.commit()
+        finally:
+            connection.close()
         store = DocumentStore(path)
-        store.create_user("alice")
-        self.assertEqual(store.list("alice"), [])
-        self.assertEqual(store.claim_legacy("alice"), 1)
-        self.assertEqual(store.get("alice", "legacy"), ("old.pdf", original))
-        self.assertEqual(store.claim_legacy("alice"), 0)
+        row = store.list()[0]
+        self.assertEqual((row["filename"], store.get(row["id"])[1]), ("old.pdf", original))
 
 
     def test_external_context_is_opt_in_and_only_sends_mapped_public_topic(self):
@@ -183,6 +219,4 @@ class TestAPI(unittest.TestCase):
         citation = result["citations"][0]
         self.assertEqual((citation["excerpt"], citation["page"]), (passage, 2))
         self.assertEqual(citation["document_id"], uploaded["id"])
-        self.assertEqual(self.request(path + "/review", "POST", body, "application/json", token=self.bob)[0], 404)
-        self.assertEqual(self.request(path + "/citations/" + citation["passage_id"], token=self.bob)[0], 404)
 

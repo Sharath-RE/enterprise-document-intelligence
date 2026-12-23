@@ -1,4 +1,4 @@
-"""Evaluate document definitions through the authenticated local reviewer route."""
+"""Evaluate document definitions through the local reviewer route."""
 import argparse
 import json
 from collections import Counter
@@ -6,12 +6,10 @@ from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.error import HTTPError
 from urllib.parse import quote
 
 from pypdf import PdfWriter
 
-from backend.app.store import DocumentStore
 from evaluation.representative import normalized, reviewer
 
 
@@ -129,13 +127,10 @@ def main():
                 item["outcome"] = outcome(item)
             citation = development[0]["response"]["citations"][0]
             target = nist + "/citations/" + quote(citation["passage_id"], safe="")
-            other = DocumentStore(database).create_user("non-owner")
-            try:
-                http(target, token=other)
-            except HTTPError as error:
-                denied = error.code == 404
-            else:
-                denied = False
+            opened = http(target)
+            citation_opens = (opened["document_id"] == citation["document_id"]
+                              and opened["page"] == citation["page"]
+                              and normalized(citation["excerpt"]) in normalized(opened["excerpt"]))
 
             census, _ = upload(Path("data/representative/census-income.pdf").read_bytes(), "census-income.pdf")
             regression = request_question(http, census, {
@@ -155,7 +150,7 @@ def main():
             "correct_absence_or_unreadable", "other_failure",
         )},
         "provider_check": {"kind": "recording test double", "calls": calls, "passed": opt_in_verified},
-        "nonowner_citation_denied": denied, "table_regression": regression,
+        "local_citation_opens": citation_opens, "table_regression": regression,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as file:

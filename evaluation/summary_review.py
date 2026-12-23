@@ -1,14 +1,12 @@
-"""Evaluate concise and detailed summaries over the signed-in review route."""
+"""Evaluate concise and detailed summaries over the local review route."""
 import argparse
 import json
 import re
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.error import HTTPError
 from urllib.parse import quote
 
-from backend.app.store import DocumentStore
 from evaluation.representative import reviewer
 
 
@@ -110,20 +108,18 @@ def main():
             cell = question(census_route, "According to Table B-5, what was 2023 post-tax income at the 10th percentile?")
             nist_route = upload(NIST)
             definition = question(nist_route, "What does hybrid cloud mean here?")
-            denied = False
             first = heldout["concise"]["response"]["summary_items"][0]["citations"][0]
-            other = DocumentStore(db).create_user("nonowner")
-            try:
-                http(citation_route(heldout_route, first), token=other)
-            except HTTPError as error:
-                denied = error.code == 404
+            opened = http(citation_route(heldout_route, first))
+            citation_opens = (opened["document_id"] == first["document_id"]
+                              and opened["page"] == first["page"]
+                              and normalized(first["excerpt"]) in normalized(opened["excerpt"]))
             checks = {
                 "nist_definition_page_7": definition.get("definition_status") == "defined" and any(
                     cite["page"] == 7 and verified(nist_route, cite) for cite in definition["citations"]),
                 "census_table_page_55": cell.get("table_cell", {}).get("value") == "18,780" and any(
                     cite["page"] == 55 and verified(census_route, cite) for cite in cell["citations"]),
                 "census_qualification_page_56": preserved,
-                "nonowner_citation_denied": denied,
+                "local_citation_opens": citation_opens,
             }
 
     result = {"source": source, "held_out": heldout, "census_after": development,

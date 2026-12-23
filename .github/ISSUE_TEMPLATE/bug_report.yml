@@ -6,7 +6,7 @@ labels:
 body:
   - type: markdown
     attributes:
-      value: "Do not attach real PDFs, personal data, account tokens, database files, or secrets. Security issues must use the private process in SECURITY.md."
+      value: "Do not attach real PDFs, personal data, database files, or secrets. Security issues must use the private process in SECURITY.md."
   - type: textarea
     id: summary
     attributes:
@@ -19,7 +19,7 @@ body:
     attributes:
       label: Steps to reproduce
       description: Use a synthetic or public non-sensitive example.
-      placeholder: "1. Sign in with a test account\n2. Upload a synthetic PDF\n3. Ask a question"
+      placeholder: "1. Open the local reviewer\n2. Upload a synthetic PDF\n3. Ask a question"
     validations:
       required: true
   - type: textarea

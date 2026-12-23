@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from urllib.error import HTTPError
 from urllib.parse import quote
 
 from backend.app.ingestion.document import ingest_pdf
@@ -40,13 +39,13 @@ class TestWorkspace(unittest.TestCase):
         upload = self.request("/api/documents", raw, "application/pdf", "workspace.pdf")
         return "/api/documents/" + upload["id"]
 
-    def review(self, route, query="", task="question", token=None, **options):
+    def review(self, route, query="", task="question", **options):
         data = json.dumps(dict(task=task, query=query, **options)).encode()
-        return self.request(route + "/review", data, **({"token": token} if token else {}))
+        return self.request(route + "/review", data)
 
-    def cite(self, route, citation, token=None):
+    def cite(self, route, citation):
         path = route + "/citations/" + quote(citation["passage_id"], safe="")
-        source = self.request(path, **({"token": token} if token else {}))
+        source = self.request(path)
         self.assertEqual(source["page"], citation["page"])
         self.assertIn(" ".join(citation["excerpt"].split()), " ".join(source["excerpt"].split()))
         return path
@@ -131,16 +130,12 @@ class TestWorkspace(unittest.TestCase):
         self.cite(table, row["citation"])
         self.cite(table, row["notes"][0]["citation"])
 
-    def test_stored_pdf_uses_current_extraction_and_owner_checks(self):
+    def test_stored_pdf_uses_current_extraction_and_citations(self):
         store = DocumentStore(self.database)
-        owner = store.create_user("stored-owner")
         document = ingest_pdf(lab_report(), "previous-upload.pdf")
-        store.add("stored-owner", document)
-        route = "/api/documents/" + document.id
-        result = self.review(route, task="extract", token=owner)
-        path = self.cite(route, result["sections"][0]["entries"][0]["citation"], token=owner)
-        for endpoint in (path, route):
-            with self.assertRaises(HTTPError) as denied:
-                self.request(endpoint)
-            self.assertEqual(denied.exception.code, 404)
-        self.assertEqual(store.get("stored-owner", document.id)[1], document.original)
+        stored_id = store.add(document)
+        document_id = stored_id
+        route = "/api/documents/" + document_id
+        result = self.review(route, task="extract")
+        self.cite(route, result["sections"][0]["entries"][0]["citation"])
+        self.assertEqual(store.get(document_id)[1], document.original)

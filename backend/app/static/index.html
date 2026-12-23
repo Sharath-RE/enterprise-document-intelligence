@@ -8,17 +8,8 @@
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header><div class="shell brand"><span class="brand-mark" aria-hidden="true">DR</span><span>Document Reviewer</span><button id="sign-out" hidden>Sign out</button></div></header>
-  <section class="shell" id="sign-in">
-    <form id="credentials" class="workspace sign-in">
-      <h1>Sign in</h1>
-      <label for="token">Access token</label>
-      <input id="token" type="password" autocomplete="off" required>
-      <button>Sign in</button>
-      <p id="login-status" role="status"></p>
-    </form>
-  </section>
-  <main class="shell" id="reviewer" hidden>
+  <header><div class="shell brand"><span class="brand-mark" aria-hidden="true">DR</span><span>Document Reviewer</span></div></header>
+  <main class="shell" id="reviewer">
     <aside class="workspace documents">
       <h2>Documents</h2>
       <form id="upload">

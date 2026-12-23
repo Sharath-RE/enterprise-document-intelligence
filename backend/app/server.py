@@ -4,7 +4,7 @@ import logging
 import os
 import re
 import sqlite3
-from dataclasses import asdict, is_dataclass
+from dataclasses import asdict, is_dataclass, replace
 from functools import partial
 from http import HTTPStatus
 from pathlib import Path
@@ -119,21 +119,15 @@ def create_app(database_path, external_provider=None, semantic_model=None, train
                 return send(200, {"status": "ready"})
             if not path.startswith("/api/"):
                 raise RequestError(404, "Resource unavailable.")
-            scheme, _, token = environ.get("HTTP_AUTHORIZATION", "").partition(" ")
-            owner = store.owner_for_token(token) if scheme.casefold() == "bearer" and 1 <= len(token) <= 100 else None
-            if owner is None:
-                return send(401, {"error": "A valid access token is required."}, extra=[
-                    ("WWW-Authenticate", 'Bearer realm="document-reviewer"'),
-                ])
             if path == "/api/documents":
                 if method == "GET":
-                    return send(200, store.list(owner))
+                    return send(200, store.list())
                 if method == "POST":
                     original = read_body(environ, "application/pdf", UPLOAD_LIMIT)
                     document = ingest_pdf(original, upload_name(environ.get("HTTP_X_FILENAME", "")))
-                    store.add(owner, document)
+                    document_id = store.add(document)
                     return send(201, {
-                        "id": document.id,
+                        "id": document_id,
                         "status": document.status,
                         "unavailable_pages": document.unavailable_pages,
                     })
@@ -141,7 +135,7 @@ def create_app(database_path, external_provider=None, semantic_model=None, train
             if not route:
                 raise RequestError(404, "Resource unavailable.")
             document_id, action = route.groups()
-            row = store.get(owner, document_id)
+            row = store.get(document_id)
             if not row:
                 raise RequestError(404, "Document unavailable.")
             filename, original = row
@@ -149,7 +143,7 @@ def create_app(database_path, external_provider=None, semantic_model=None, train
                 return send(200, original, "application/pdf", [
                     ("Content-Disposition", 'attachment; filename="document.pdf"'),
                 ])
-            document = ingest_pdf(original, filename)
+            document = replace(ingest_pdf(original, filename), id=document_id)
             if method == "GET" and action is None:
                 metadata = {
                     "id": document.id, "filename": filename, "status": document.status,
@@ -191,7 +185,7 @@ def create_app(database_path, external_provider=None, semantic_model=None, train
                     if not isinstance(query, str):
                         raise RequestError(400, "Enter a word, phrase, sentence, or question.")
                     if task == "question":
-                        result = turns.followup(owner, document, query, data)
+                        result = turns.followup(document, query, data)
                         if result is None:
                             result = review_question(document, query, semantic_model, trained_retriever)
                     else:
@@ -203,7 +197,7 @@ def create_app(database_path, external_provider=None, semantic_model=None, train
                         topic = public_topic_request(" ".join(query.split()), result.get("term"))
                         result["web_context"] = external_context(topic, external_provider, external_topics)
                 if task in {"question", "summary", "definition", "extract"}:
-                    turns.remember(owner, document.id, result)
+                    turns.remember(document.id, result)
                 return send(200, result)
             raise RequestError(404, "Resource unavailable.")
         except RequestError as error:
@@ -248,36 +242,16 @@ def configured_app(database_path=None):
     return create_app(path, provider, model, scan_preview=scan_preview, external_topics=external_topics)
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description="Run the local PDF reviewer.")
     parser.add_argument("--port", type=int, default=8000)
     default_database = Path(os.environ.get("REVIEWER_DATABASE") or "data/reviewer.sqlite3")
     parser.add_argument("--database", type=Path, default=default_database)
-    operation = parser.add_mutually_exclusive_group()
-    operation.add_argument("--create-user", metavar="USERNAME")
-    operation.add_argument("--claim-legacy-for", metavar="USERNAME")
-    args = parser.parse_args()
-    if args.create_user is not None:
-        if not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", args.create_user):
-            parser.error("Username must be 1 to 64 letters, digits, underscores, dots, or dashes.")
-        try:
-            token = DocumentStore(args.database).create_user(args.create_user)
-        except sqlite3.IntegrityError:
-            parser.error("That username already exists.")
-        print(token)
-        return
-    if args.claim_legacy_for:
-        try:
-            count = DocumentStore(args.database).claim_legacy(args.claim_legacy_for)
-        except ValueError as error:
-            parser.error(str(error))
-        print(f"Assigned {count} legacy document(s).")
-        return
+    args = parser.parse_args(argv)
     with make_server("127.0.0.1", args.port, configured_app(args.database),
                      handler_class=QuietHandler) as server:
         print(f"Document reviewer at http://127.0.0.1:{server.server_port}", flush=True)
         server.serve_forever()
-
 
 if __name__ == "__main__":
     main()

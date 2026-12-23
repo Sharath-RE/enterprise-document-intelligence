@@ -2,9 +2,9 @@
 import re
 from collections import OrderedDict
 from dataclasses import dataclass
-from secrets import token_urlsafe
 from threading import Lock
 from time import monotonic
+from uuid import uuid4
 
 from backend.app.review import Citation, normalize, resolve_citation
 
@@ -20,7 +20,6 @@ PRIOR = re.compile(
 
 @dataclass(frozen=True)
 class Turn:
-    owner: int
     document_id: str
     expires: float
     kind: str
@@ -34,7 +33,7 @@ class ConversationTurns:
         self.turns = OrderedDict()
         self.lock = Lock()
 
-    def remember(self, owner, document_id, result):
+    def remember(self, document_id, result):
         if "summary_items" in result:
             kind = "summary"
             claims = tuple(tuple(point["citations"]) for point in result["summary_items"])
@@ -53,30 +52,30 @@ class ConversationTurns:
             kind, claims = "abstention", ()
         else:
             return
-        key = token_urlsafe(24)
+        key = uuid4().hex
         with self.lock:
-            self.turns[key] = Turn(owner, document_id, monotonic() + self.ttl, kind, claims)
+            self.turns[key] = Turn(document_id, monotonic() + self.ttl, kind, claims)
             if len(self.turns) > self.limit:
                 self.turns.popitem(last=False)
         result["turn_id"] = key
 
-    def get(self, key, owner, document_id):
+    def get(self, key, document_id):
         if not isinstance(key, str) or len(key) != 32:
             return None
         with self.lock:
             turn = self.turns.get(key)
-        if turn and turn.owner == owner and turn.document_id == document_id and turn.expires > monotonic():
+        if turn and turn.document_id == document_id and turn.expires > monotonic():
             return turn
         return None
 
-    def followup(self, owner, document, query, data):
+    def followup(self, document, query, data):
         query = normalize(query)
         number = POINT.fullmatch(query)
         if not number and not PRIOR.fullmatch(query):
             return None
-        previous = self.get(data.get("previous_turn"), owner, document.id)
+        previous = self.get(data.get("previous_turn"), document.id)
         if number:
-            summary = self.get(data.get("summary_turn"), owner, document.id) or previous
+            summary = self.get(data.get("summary_turn"), document.id) or previous
             if not summary or summary.kind != "summary":
                 return response(document, "no_context", "Ask for a summary of this PDF first.")
             index = int(number[1])

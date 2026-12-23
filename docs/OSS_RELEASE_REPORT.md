@@ -2,6 +2,8 @@
 
 Reviewed: 23 December 2026
 
+> Update: This report reflects the state before authentication removal. Current local use requires no login and has no access control; the default server binds to loopback. See [AUTH_REMOVAL_REPORT.md](AUTH_REMOVAL_REPORT.md) for the migration and current security considerations. Authentication-specific observations below are historical.
+
 ## Summary
 
 The local working tree is prepared for maintainer review. Nothing was committed, tagged, pushed, or published. The application was not rewritten and no user database, PDF, configuration, checkpoint, or private guide was deleted.

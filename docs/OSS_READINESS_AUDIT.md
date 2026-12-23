@@ -2,6 +2,8 @@
 
 Reviewed: 23 December 2026
 
+> Update: This audit records the pre-removal authentication design. The local app now has no login or access control, and the default server remains on loopback. The database migration and current security boundary are documented in [AUTH_REMOVAL_REPORT.md](AUTH_REMOVAL_REPORT.md). Earlier notes below about account ownership describe the code inspected at the time of this audit, not the current implementation.
+
 ## Scope
 
 I inspected the complete publishable working-tree file inventory, the existing Git history and status, the backend, UI, tests, evaluation scripts, training code, dependency files, README, ignore rules, and optional container configuration. Ignored local databases, uploads, PDFs, training data, checkpoints, and private notes were treated as private and were not copied into the release file set.

@@ -1,4 +1,4 @@
-"""Compare experimental source copying and the signed-in extractive reviewer."""
+"""Compare experimental source copying and the local extractive reviewer."""
 import argparse
 import json
 from pathlib import Path

@@ -22,13 +22,13 @@ python -m unittest discover -s tests -v
 git diff --check
 ~~~
 
-The unit suite creates temporary synthetic PDFs and databases. Do not add real resumes, medical reports, private PDFs, user databases, bearer tokens, downloaded corpora, or model checkpoints to a change. Local data paths are ignored by Git.
+The unit suite creates temporary synthetic PDFs and databases. Do not add real resumes, medical reports, private PDFs, local databases, credentials, downloaded corpora, or model checkpoints to a change. Local data paths are ignored by Git.
 
 The tests use unittest and the existing project structure. Follow the surrounding code style, use descriptive names, keep functions small, and avoid adding runtime dependencies when the standard library or current stack is sufficient. There is no formatter or linter configured at this time.
 
 ## Bugs and feature ideas
 
-Use the repository bug and feature templates. Include the operating system, Python version, steps to reproduce, expected behavior, actual behavior, and a small synthetic example when possible. Never attach real PDFs, personal information, authentication tokens, database files, or secret configuration.
+Use the repository bug and feature templates. Include the operating system, Python version, steps to reproduce, expected behavior, actual behavior, and a small synthetic example when possible. Never attach real PDFs, personal information, database files, or secret configuration.
 
 Security issues must not be filed as public issues. Follow SECURITY.md.
 

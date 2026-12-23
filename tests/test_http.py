@@ -19,26 +19,22 @@ class TestLoopbackWorkflow(unittest.TestCase):
     def test_private_document_workflow_over_http(self):
         with TemporaryDirectory() as directory:
             database = Path(directory) / "test.sqlite3"
-            store = DocumentStore(database)
-            owner = store.create_user("owner")
-            other = store.create_user("other")
             app = create_app(database)
             with make_server("127.0.0.1", 0, app, handler_class=QuietHandler) as server:
                 thread = Thread(target=server.serve_forever, daemon=True)
                 thread.start()
                 try:
                     with self.subTest("end-to-end workflow"):
-                        self.verify_workflow(server.server_port, owner, other)
+                        self.verify_workflow(server.server_port)
                 finally:
                     server.shutdown()
                     thread.join(timeout=5)
 
-    def verify_workflow(self, port, owner, other):
+    def verify_workflow(self, port):
         original = make_pdf(None, "Findings\n- The retention period is 18 days.")
 
-        def request(path, method="GET", body=None, token=owner, headers=None):
+        def request(path, method="GET", body=None, headers=None):
             headers = dict(headers or {})
-            headers["Authorization"] = "Bearer " + token
             connection = HTTPConnection("127.0.0.1", port, timeout=5)
             try:
                 connection.request(method, path, body, headers)
@@ -59,7 +55,6 @@ class TestLoopbackWorkflow(unittest.TestCase):
         self.assertEqual(status, 201)
         self.assertEqual(uploaded["unavailable_pages"], [1])
         self.assertEqual(request("/api/documents")[1][0]["filename"], "retention rules.pdf")
-        self.assertEqual(request("/api/documents", token=other), (200, []))
 
         path = "/api/documents/" + uploaded["id"]
         for task, key in (("literal", "citations"), ("question", "citations"),
@@ -73,9 +68,7 @@ class TestLoopbackWorkflow(unittest.TestCase):
                 self.assertEqual(citation["page"], 2)
                 target = path + "/citations/" + quote(citation["passage_id"], safe="")
                 self.assertEqual(request(target)[1]["document_id"], uploaded["id"])
-                self.assertEqual(request(target, token=other)[0], 404)
         self.assertEqual(request(path + "/download"), (200, original))
-        self.assertEqual(request(path + "/download", token=other)[0], 404)
 
 
         def upload(filename, *pages):
@@ -141,7 +134,6 @@ class TestLoopbackWorkflow(unittest.TestCase):
         self.assertEqual(location["citations"][0]["page"], 2)
         self.assertEqual(location["unavailable_pages"], [1])
         target = mixed + "/citations/" + quote(location["citations"][0]["passage_id"], safe="")
-        self.assertEqual(request(target, token=other)[0], 404)
         deadline = review(mixed, "question", query="When is the laptop return due?")
         self.assertEqual(deadline["status"], "insufficient_evidence")
         self.assertNotIn("answer", deadline)
@@ -180,5 +172,4 @@ class TestLoopbackWorkflow(unittest.TestCase):
         for citation in related["citations"]:
             route = long_policy + "/citations/" + quote(citation["passage_id"], safe="")
             self.assertIn(citation["excerpt"], request(route)[1]["excerpt"])
-            self.assertEqual(request(route, token=other)[0], 404)
 

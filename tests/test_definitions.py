@@ -2,20 +2,17 @@ import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.error import HTTPError
 from urllib.parse import quote
 
 from backend.app.ingestion.document import ingest_pdf
 from backend.app.review import resolve_citation, review_document
-from backend.app.store import DocumentStore
 from evaluation.representative import reviewer
 from pdf_fixture import make_pdf
 
 
-def ask(request, route, query, *, external=False, token=None):
+def ask(request, route, query, *, external=False):
     body = json.dumps(dict(task="question", query=query, external=external)).encode()
-    options = {"token": token} if token else {}
-    return request(route + "/review", body, **options)
+    return request(route + "/review", body)
 
 
 class TestDocumentDefinitions(unittest.TestCase):
@@ -73,7 +70,7 @@ class TestDocumentDefinitions(unittest.TestCase):
         self.assertEqual(result["searched_pages"], [])
         self.assertEqual(result["unavailable_pages"], [1])
 
-    def test_signed_in_lookup_is_opt_in_and_definition_citation_is_private(self):
+    def test_external_lookup_is_opt_in_and_local_definition_citation_opens(self):
         calls = []
 
         def provider(topic):
@@ -106,8 +103,4 @@ class TestDocumentDefinitions(unittest.TestCase):
                 citation = answer["citations"][0]
                 target = private + "/citations/" + quote(citation["passage_id"], safe="")
                 self.assertIn(citation["excerpt"], request(target)["excerpt"])
-                other = DocumentStore(database).create_user("different-owner")
-                with self.assertRaises(HTTPError) as denied:
-                    request(target, token=other)
-                self.assertEqual(denied.exception.code, 404)
 

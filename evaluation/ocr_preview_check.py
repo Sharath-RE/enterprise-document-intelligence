@@ -1,11 +1,10 @@
-"""Verify signed-in OCR preview and physical page isolation on a mixed PDF."""
+"""Verify local OCR preview and physical page mapping on a mixed PDF."""
 import argparse
 from io import BytesIO
 import json
 from pathlib import Path
 from random import Random
 from tempfile import TemporaryDirectory
-from urllib.error import HTTPError
 from unittest.mock import patch
 
 import pypdfium2 as pdfium
@@ -13,7 +12,6 @@ from pypdf import PdfWriter
 import torch
 
 from backend.app.server import configured_app
-from backend.app.store import DocumentStore
 from evaluation.representative import reviewer
 from training.ocr_pilot import render
 
@@ -63,15 +61,9 @@ def main():
             assert blank["ocr"]["status"] == "unreliable" and not blank["ocr"]["text"]
             reply = http(route + "/review", json.dumps({"task": "literal", "query": "ROOM"}).encode())
             assert reply["status"] == "insufficient_evidence" and not reply["citations"]
-            other = DocumentStore(database).create_user("other")
-            try:
-                http(route + "/pages/2", token=other)
-            except HTTPError as error:
-                assert error.code == 404
-            else:
-                raise AssertionError("OCR preview crossed owners.")
     result = {"expected": expected, "physical_page": page["number"], "preview": page["ocr"],
-              "blank_status": blank["ocr"]["status"], "indexed_as_evidence": False, "cross_owner_status": 404}
+              "blank_status": blank["ocr"]["status"], "indexed_as_evidence": False,
+              "local_page_access": True}
     (args.output / "report.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(result)
 

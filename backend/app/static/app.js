@@ -4,7 +4,6 @@ const status = element("status");
 const results = element("results");
 const task = element("task");
 
-let token = "";
 let previousTurn = null;
 let summaryTurn = null;
 let selection = 0;
@@ -14,7 +13,6 @@ let previewPage = 1;
 let previewRequest;
 async function request(path, options = {}) {
   const headers = new Headers(options.headers);
-  if (token) headers.set("Authorization", "Bearer " + token);
   const response = await fetch(path, { ...options, headers });
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) throw new Error(data?.error || "Request failed (" + response.status + ").");
@@ -58,8 +56,7 @@ async function loadPreview(id, currentSelection) {
   const controller = new AbortController();
   previewRequest = controller;
   try {
-    const response = await fetch("/api/documents/" + id + "/download",
-      { headers: { Authorization: "Bearer " + token }, signal: controller.signal });
+    const response = await fetch("/api/documents/" + id + "/download", { signal: controller.signal });
     if (!response.ok) throw new Error("Unable to open the PDF (" + response.status + ").");
     const pdf = await response.blob();
     if (currentSelection !== selection) return;
@@ -344,7 +341,6 @@ function uploadFile(file, progress, message) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/documents");
-    xhr.setRequestHeader("Authorization", "Bearer " + token);
     xhr.setRequestHeader("Content-Type", "application/pdf");
     xhr.setRequestHeader("X-Filename", encodeURIComponent(file.name));
     xhr.responseType = "json";
@@ -449,27 +445,8 @@ element("review").addEventListener("submit", async (event) => {
 });
 
 updateTask();
-element("credentials").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const button = event.currentTarget.querySelector("button");
-  button.disabled = true;
-  token = element("token").value.trim();
-  try {
-    await loadDocuments();
-    element("token").value = "";
-    element("sign-in").hidden = true;
-    element("reviewer").hidden = false;
-    element("sign-out").hidden = false;
-  } catch (error) {
-    element("login-status").textContent = error.message;
-    token = "";
-  } finally {
-    button.disabled = false;
-  }
-});
-element("sign-out").addEventListener("click", () => {
-  token = "";
-  resetPreview();
-  location.reload();
+loadDocuments().catch((error) => {
+  status.classList.add("error");
+  status.textContent = error.message;
 });
 

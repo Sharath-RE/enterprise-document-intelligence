@@ -1,4 +1,4 @@
-"""Measure the normal reviewer over authenticated loopback HTTP."""
+"""Measure the normal reviewer over loopback HTTP."""
 import argparse
 import json
 from contextlib import contextmanager
@@ -11,7 +11,6 @@ from urllib.request import Request, urlopen
 from wsgiref.simple_server import make_server
 
 from backend.app.server import QuietHandler, create_app
-from backend.app.store import DocumentStore
 
 
 MANIFEST = Path(__file__).with_name("representative_cases.json")
@@ -29,14 +28,13 @@ def contains(text, terms):
 def reviewer(database, external_provider=None, *, app=None):
     if app is None:
         app = create_app(database, external_provider=external_provider)
-    token = DocumentStore(database).create_user("evaluation")
     with make_server("127.0.0.1", 0, app, handler_class=QuietHandler) as server:
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
 
-        def request(route, body=None, content_type="application/json", filename="", token=token):
+        def request(route, body=None, content_type="application/json", filename=""):
             url = f"http://127.0.0.1:{server.server_port}" + route
-            headers = {"Authorization": "Bearer " + token, "Content-Type": content_type, "X-Filename": filename}
+            headers = {"Content-Type": content_type, "X-Filename": filename}
             with urlopen(Request(url, body, headers), timeout=90) as result:
                 return json.load(result)
 

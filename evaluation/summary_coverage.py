@@ -1,13 +1,11 @@
-"""Compare Phase 18 coverage over signed-in HTTP using frozen scorecards."""
+"""Compare Phase 18 coverage over local HTTP using frozen scorecards."""
 import argparse
 import json
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.error import HTTPError
 from urllib.parse import quote
 
-from backend.app.store import DocumentStore
 from evaluation.representative import reviewer
 from evaluation.summary_review import CENSUS, FIXTURE, NIST, PROMPTS, normalized, score_facts
 
@@ -90,17 +88,13 @@ def compare(fixture, before, after):
     return result
 
 
-def regressions(http, db, document, first):
+def regressions(http, document, first):
     census = upload(http, CENSUS)
     cell = ask(http, census, "According to Table B-5, what was 2023 post-tax income at the 10th percentile?")
     points = ask(http, census, PROMPTS["concise"])["summary_items"]
     nist = upload(http, NIST)
     definition = ask(http, nist, "What does hybrid cloud mean here?")
-    denied = False
-    try:
-        http(citation_path(document, first), token=DocumentStore(db).create_user("nonowner"))
-    except HTTPError as error:
-        denied = error.code == 404
+    opened = http(citation_path(document, first))
     return {
         "nist_definition_page_7": definition.get("definition_status") == "defined" and any(
             c["page"] == 7 and verified(http, nist, c) for c in definition["citations"]),
@@ -109,7 +103,9 @@ def regressions(http, db, document, first):
         "census_qualification_page_56": any(
             c["page"] == 56 and "90 percent confidence level unless otherwise noted" in normalized(c["excerpt"])
             and verified(http, census, c) for point in points for c in point["citations"]),
-        "nonowner_citation_denied": denied,
+        "local_citation_opens": opened["document_id"] == first["document_id"]
+        and opened["page"] == first["page"]
+        and normalized(first["excerpt"]) in normalized(opened["excerpt"]),
     }
 
 
@@ -134,7 +130,7 @@ def main():
                 held_before = read(CHECKPOINTS / "phase18_before.json")["independent"]
                 first = held_out["concise"]["response"]["summary_items"][0]["citations"][0]
                 result.update(development=dev_after, development_source=development["source"],
-                              regressions=regressions(http, db, document, first),
+                              regressions=regressions(http, document, first),
                               comparison={"development": compare(development, dev_before, dev_after),
                                           "independent": compare(independent, held_before, held_out)})
 

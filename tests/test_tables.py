@@ -2,12 +2,10 @@ import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.error import HTTPError
 from urllib.parse import quote
 
 from backend.app.ingestion.document import ingest_pdf
 from backend.app.review import review_document
-from backend.app.store import DocumentStore
 from evaluation.representative import reviewer
 from pdf_fixture import make_positioned_pdf
 
@@ -26,7 +24,7 @@ def harvest_fixture(duplicate=False, blank=False):
 
 
 class TestTables(unittest.TestCase):
-    def test_table_alignment_and_note_in_signed_in_review(self):
+    def test_table_alignment_and_note_in_local_review(self):
         with TemporaryDirectory() as temporary:
             database = Path(temporary) / "evaluation.sqlite3"
             with reviewer(database) as request:
@@ -51,14 +49,6 @@ class TestTables(unittest.TestCase):
                 self.assertIn("Units: kilograms", layout["excerpt"])
                 self.assertEqual(layout["document_id"], upload["id"])
 
-                # Reuse the live server with a second authenticated owner.
-                other = DocumentStore(database).create_user("second-owner")
-                with self.assertRaises(HTTPError) as denied:
-                    request(citation_path, token=other)
-                self.assertEqual(denied.exception.code, 404)
-                with self.assertRaises(HTTPError) as denied_review:
-                    request(route + "/review", body, token=other)
-                self.assertEqual(denied_review.exception.code, 404)
 
     def test_unverified_rows_headings_blanks_and_ambiguity(self):
         cases = [

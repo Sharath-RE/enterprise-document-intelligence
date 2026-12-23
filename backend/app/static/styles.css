@@ -13,8 +13,6 @@ header { background: #11283b; color: #fff; }
 .brand { padding: .8rem 0; font-weight: 700; display: flex; align-items: center; gap: .65rem; }
 .brand-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 6px;
   background: #cbe4eb; color: #11283b; font-size: .78rem; }
-#sign-out { margin-left: auto; background: #254357; }
-.sign-in { max-width: 400px; margin: clamp(2rem, 10vh, 7rem) auto; }
 main { display: grid; grid-template-columns: minmax(170px, .65fr) minmax(0, 2.1fr) minmax(300px, 1.25fr);
   gap: 1rem; align-items: start; padding-block: 1rem 2rem; }
 .workspace { min-width: 0; background: white; border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }

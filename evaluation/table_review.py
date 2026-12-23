@@ -1,4 +1,4 @@
-"""Evaluate verified table values using the signed-in review endpoint."""
+"""Evaluate verified table values using the local review endpoint."""
 import argparse
 import json
 from collections import Counter
