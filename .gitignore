@@ -11,6 +11,8 @@ __pycache__/
 /build/
 /dist/
 *.egg-info/
+*.DS_Store
+Thumbs.db
 
 # Private project material
 /audit.md
@@ -35,10 +37,16 @@ CODEX_PROJECT_PROMPT.md
 *.log
 /output/
 /outputs/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
 
 # Local environment and workspace settings
 .env
 .env.*
+!.env.example
 /.vscode/
 /.idea/
 # Existing numbered files in the project root

@@ -50,7 +50,7 @@ class Cell:
     value: str
     row_label: str
     column_heading: str
-    unit: str
+    unit: str | None
     page: int
     footnotes: tuple[Footnote, ...]
     excerpt: str
@@ -236,12 +236,12 @@ def cells_in_region(lines, requested, page, continuation):
             original_label = DOTS.sub("", spans[0].group()).strip()
             row, row_marks = unmark(original_label, notes)
             row, row_unit = label_unit(row)
-            if key(row) != requested.row:
+            if requested and key(row) != requested.row:
                 continue
             for heading, span in zip(headings, spans[1:]):
                 column, column_marks = unmark(heading, notes)
                 column, column_unit = label_unit(column)
-                if key(column) != requested.column:
+                if requested and key(column) != requested.column:
                     continue
                 value = VALUE.fullmatch(span.group())
                 # A matched missing/unresolved cell still counts toward ambiguity.
@@ -253,7 +253,7 @@ def cells_in_region(lines, requested, page, continuation):
                     actual_unit = "percent"
                 if re.fullmatch(r"\d+(?:st|nd|rd|th)/\d+(?:st|nd|rd|th)", column, re.I):
                     actual_unit = "ratio"
-                if not value or not actual_unit or any(mark not in notes for mark in marks):
+                if not value or (requested and not actual_unit) or any(mark not in notes for mark in marks):
                     yield None
                     continue
                 yield Cell(value[2], row, column, actual_unit, page,
@@ -261,37 +261,49 @@ def cells_in_region(lines, requested, page, continuation):
                            lines[index].strip())
 
 
-def find_table_cell(document, requested):
-    if not requested.row or not requested.column:
-        return None, "Specify one row label and one column heading to verify a table value."
+def table_regions(document, table=None, row=None):
     reader = PdfReader(BytesIO(document.original))
-    matches = []
     cache = {}
 
     def layout(page):
         if page not in cache:
-            cache[page] = layout_text(reader, page).splitlines()
+            cache[page] = (layout_text(reader, page) or "").splitlines()
         return cache[page]
 
     for page in document.pages:
+        if page.status != "readable":
+            continue
         page_text = key(page.text)
-        if requested.table and not re.search(rf"\btable\s+{re.escape(requested.table)}\b", page_text):
+        if table and not re.search(rf"\btable\s+{re.escape(table)}\b", page_text):
             continue
-        if requested.row not in page_text:
+        if row and row not in page_text:
             continue
+        lines = layout(page.number)
+        continued = {}
+        # Short chapter titles repeated on the next physical page can carry lettered notes.
+        if lines and page.number < len(reader.pages):
+            title = lines[0].strip()
+            if title.isupper() and len(title.split()) <= 4:
+                next_page = layout(page.number + 1)
+                if next_page and next_page[0].strip() == title:
+                    continued = {mark: note for mark, note in source_notes(next_page, page.number + 1).items()
+                                 if mark.isalpha()}
+        for region in regions(lines, table):
+            yield region, page.number, continued
+
+
+def extract_table_cells(document):
+    for region, page, continued in table_regions(document):
+        yield from (cell for cell in cells_in_region(region, None, page, continued) if cell is not None)
+
+
+def find_table_cell(document, requested):
+    if not requested.row or not requested.column:
+        return None, "Specify one row label and one column heading to verify a table value."
+    matches = []
+    for region, page, continued in table_regions(document, requested.table, requested.row):
         try:
-            lines = layout(page.number)
-            continued = {}
-            # Short chapter titles repeated on the next physical page can carry lettered notes.
-            if lines and page.number < len(document.pages):
-                title = lines[0].strip()
-                if title.isupper() and len(title.split()) <= 4:
-                    next_page = layout(page.number + 1)
-                    if next_page and next_page[0].strip() == title:
-                        continued = {mark: note for mark, note in source_notes(next_page, page.number + 1).items()
-                                     if mark.isalpha()}
-            for region in regions(lines, requested.table):
-                matches.extend(cells_in_region(region, requested, page.number, continued))
+            matches.extend(cells_in_region(region, requested, page, continued))
         except (ValueError, TypeError, KeyError, IndexError, NotImplementedError):
             continue
     if len(matches) > 1:

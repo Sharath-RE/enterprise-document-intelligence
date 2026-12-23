@@ -56,8 +56,12 @@ def hybrid_matches(model, query, chunks):
     learned = semantic_matches(model, query, chunks, policy["floor"], policy["coverage"])
     if not lexical or lexical[0][0] < policy["lexical_floor"]:
         lexical = []
+    return fuse_matches(lexical, learned, policy["lexical_weight"])
+
+
+def fuse_matches(lexical, learned, lexical_weight):
     scores = {}
-    for matches, weight in ((lexical, policy["lexical_weight"]), (learned, 1.0)):
+    for matches, weight in ((lexical, lexical_weight), (learned, 1.0)):
         for rank, (_, page, text) in enumerate(matches[:10], 1):
             key = page, text
             scores[key] = scores.get(key, 0.0) + weight / (10 + rank)

@@ -26,8 +26,9 @@ def contains(text, terms):
 
 
 @contextmanager
-def reviewer(database, external_provider=None):
-    app = create_app(database, external_provider=external_provider)
+def reviewer(database, external_provider=None, *, app=None):
+    if app is None:
+        app = create_app(database, external_provider=external_provider)
     token = DocumentStore(database).create_user("evaluation")
     with make_server("127.0.0.1", 0, app, handler_class=QuietHandler) as server:
         thread = Thread(target=server.serve_forever, daemon=True)

@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!requirements.txt
+!requirements-deploy.txt
+!backend/
+!backend/**
+**/__pycache__/
+**/*.py[cod]
+**/.env*

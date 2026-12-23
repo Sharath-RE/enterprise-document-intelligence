@@ -1,0 +1,69 @@
+{
+  "source": {
+    "title": "Webb Space Telescope Fact Sheet",
+    "credit": "NASA",
+    "pdf": "https://science.nasa.gov/wp-content/uploads/2024/08/webbfactsheet.pdf",
+    "reuse_terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "reuse_note": "NASA allows factual and educational use subject to its media guidelines. This benchmark uses text excerpts locally with NASA credit. It does not redistribute the PDF, images, or identifiers.",
+    "path": "data/representative/nasa-webb-fact-sheet.pdf",
+    "sha256": "84933f93b67aacaf2871ced720d76cd18d1637fde65ae9c561282ddfc692c71e",
+    "readable_physical_pages_inspected": [1, 2]
+  },
+  "cases": [
+    {
+      "id": "first-stars-age",
+      "query": "How long ago did the first stars and galaxies form, according to the fact sheet?",
+      "expected": {
+        "value": 13.5,
+        "unit": "billion years",
+        "qualifier": "over, measured backward from the present",
+        "excerpt": "the very first stars and galaxies formed, over 13.5 billion years ago.",
+        "page": 1
+      }
+    },
+    {
+      "id": "orbit-distance-from-earth",
+      "query": "How far from Earth was Webb expected to orbit?",
+      "expected": {
+        "value": 1,
+        "unit": "million miles",
+        "qualifier": "about, planned orbit distance after launch",
+        "excerpt": "the observatory will travel to an orbit about one million miles away from Earth",
+        "page": 2
+      }
+    },
+    {
+      "id": "commissioning-duration",
+      "query": "How long was Webb expected to spend commissioning in space?",
+      "expected": {
+        "value": 6,
+        "unit": "months",
+        "qualifier": "planned duration of commissioning in space",
+        "qualifier_anchor": "the observatory will travel",
+        "excerpt": "and undergo six months of commissioning in space",
+        "page": 2
+      }
+    },
+    {
+      "id": "orbit-distance-from-sun-missing",
+      "query": "How far from the Sun was Webb expected to orbit?",
+      "expected": null,
+      "absence_note": "Page 2 describes an orbit around the Sun near L2 but gives distance from Earth. Page 1 provides no Sun distance.",
+      "distractor": {"page": 2, "excerpt": "about one million miles away from Earth"}
+    },
+    {
+      "id": "operating-lifetime-missing",
+      "query": "How long was Webb designed to operate after commissioning?",
+      "expected": null,
+      "absence_note": "The document states a commissioning duration but gives no designed operating lifetime. Neither physical page specifies it.",
+      "distractor": {"page": 2, "excerpt": "six months of commissioning in space"}
+    },
+    {
+      "id": "secondary-mirror-size-missing",
+      "query": "What is the diameter of Webb’s secondary mirror?",
+      "expected": null,
+      "absence_note": "Neither physical page gives a secondary-mirror diameter. The nearby measurement is explicitly labeled primary mirror size.",
+      "distractor": {"page": 2, "excerpt": "PRIMARY MIRROR SIZE: 21.3 feet (6.5 meters) across"}
+    }
+  ]
+}

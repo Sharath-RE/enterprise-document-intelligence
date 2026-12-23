@@ -12,14 +12,15 @@ from urllib.parse import unquote
 from wsgiref.simple_server import WSGIRequestHandler, make_server
 
 from backend.app.conversation import ConversationTurns
-from backend.app.external import external_context, wikipedia_lookup
-from backend.app.extraction import extract_findings, extract_resume
+from backend.app.external import configured_topics, external_context, public_topic_request, wikipedia_lookup
+from backend.app.extraction import extract_data, extract_findings, extract_resume
 from backend.app.ingestion.document import ingest_pdf
 from backend.app.ingestion.pdf_reader import DocumentError
 from backend.app.review import resolve_citation, review_document
 from backend.app.search.semantic import load_model
 from backend.app.store import DocumentStore
-from backend.app.summary import DETAIL_COUNT, FIVE, requested_summary, summarize_document
+from backend.app.summary import DETAIL_COUNT, FIVE, summarize_document
+from backend.app.workspace import review_question
 
 
 STATIC = Path(__file__).with_name("static")
@@ -77,7 +78,12 @@ def response(start, status, body, content_type="application/json", extra=()):
         ("Content-Length", str(len(body))),
         ("Cache-Control", "no-store"),
         ("X-Content-Type-Options", "nosniff"),
-        ("Content-Security-Policy", "default-src 'self'; base-uri 'none'; frame-ancestors 'none'"),
+        ("Referrer-Policy", "no-referrer"),
+        ("Cross-Origin-Resource-Policy", "same-origin"),
+        ("Permissions-Policy", "camera=(), microphone=(), geolocation=()"),
+        ("Content-Security-Policy",
+         "default-src 'self'; frame-src blob:; object-src 'none'; "
+         "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"),
         *extra,
     ])
     return [body]
@@ -88,7 +94,8 @@ def upload_name(value):
     return "".join(char for char in name if char.isprintable()) or "document.pdf"
 
 
-def create_app(database_path, external_provider=None, semantic_model=None):
+def create_app(database_path, external_provider=None, semantic_model=None, trained_retriever=None,
+               scan_preview=None, external_topics=None):
     store = DocumentStore(database_path)
     turns = ConversationTurns()
 
@@ -144,10 +151,13 @@ def create_app(database_path, external_provider=None, semantic_model=None):
                 ])
             document = ingest_pdf(original, filename)
             if method == "GET" and action is None:
-                return send(200, {
+                metadata = {
                     "id": document.id, "filename": filename, "status": document.status,
                     "pages": [{"number": page.number, "status": page.status} for page in document.pages],
-                })
+                }
+                if scan_preview is not None:
+                    metadata["ocr_preview"] = True
+                return send(200, metadata)
             if method == "GET" and action and action.startswith("citations/"):
                 citation = resolve_citation(document, action.removeprefix("citations/"))
                 if not citation:
@@ -157,6 +167,8 @@ def create_app(database_path, external_provider=None, semantic_model=None):
                 number = action.removeprefix("pages/")
                 for page in document.pages:
                     if str(page.number) == number:
+                        if scan_preview is not None and page.status != "readable":
+                            return send(200, {**asdict(page), "ocr": scan_preview.read(original, page.number)})
                         return send(200, page)
                 raise RequestError(404, "Page unavailable.")
             if method == "POST" and action == "review":
@@ -165,15 +177,12 @@ def create_app(database_path, external_provider=None, semantic_model=None):
                 if not isinstance(task, str):
                     raise RequestError(400, "Choose a review task.")
                 query = data.get("query")
-                summary = (requested_summary(" ".join(query.split()))
-                           if task == "question" and isinstance(query, str) else None)
                 if task == "summary":
                     mode = data.get("mode", "concise")
                     count = data.get("count", DETAIL_COUNT if mode == "detailed" else FIVE)
                     result = summarize_document(document, count, mode)
-                elif summary:
-                    mode, count = summary
-                    result = summarize_document(document, count, mode)
+                elif task == "extract":
+                    result = extract_data(document, data.get("document_type", "auto"))
                 elif task == "findings":
                     result = extract_findings(document)
                 elif task == "resume":
@@ -181,14 +190,19 @@ def create_app(database_path, external_provider=None, semantic_model=None):
                 else:
                     if not isinstance(query, str):
                         raise RequestError(400, "Enter a word, phrase, sentence, or question.")
-                    result = turns.followup(owner, document, query, data) if task == "question" else None
-                    if result is None:
-                        result = review_document(document, task, query, semantic_model)
-                    if data.get("external") is True and result.get("definition_status") in {
-                        "mentioned", "absent", "unreadable",
-                    }:
-                        result["web_context"] = external_context(result["term"], external_provider)
-                if task in {"question", "summary", "definition"}:
+                    if task == "question":
+                        result = turns.followup(owner, document, query, data)
+                        if result is None:
+                            result = review_question(document, query, semantic_model, trained_retriever)
+                    else:
+                        result = review_document(document, task, query, semantic_model, trained_retriever)
+                    if (data.get("external") is True and task in {"question", "definition"}
+                            and result.get("status") in {"insufficient_evidence", "candidate_evidence"}
+                            and not result.get("record_not_verified")
+                            and not any(key in result for key in ("followup", "extraction_type", "match_pages", "summary_items"))):
+                        topic = public_topic_request(" ".join(query.split()), result.get("term"))
+                        result["web_context"] = external_context(topic, external_provider, external_topics)
+                if task in {"question", "summary", "definition", "extract"}:
                     turns.remember(owner, document.id, result)
                 return send(200, result)
             raise RequestError(404, "Resource unavailable.")
@@ -216,9 +230,22 @@ def configured_app(database_path=None):
     logger.propagate = False
     user_agent = os.environ.get("REVIEWER_WIKI_USER_AGENT")
     provider = partial(wikipedia_lookup, user_agent=user_agent) if user_agent else None
+    external_topics = configured_topics(os.environ.get("REVIEWER_WIKI_TOPICS"))
     checkpoint = os.environ.get("REVIEWER_SEMANTIC_CHECKPOINT")
+    trained_config = os.environ.get("REVIEWER_TRAINED_RETRIEVER")
+    ocr_checkpoint = os.environ.get("REVIEWER_OCR_CHECKPOINT")
+    scan_preview = None
+    if ocr_checkpoint:
+        from backend.app.ingestion.ocr import ScanPreview
+        scan_preview = ScanPreview(Path(ocr_checkpoint))
+    if trained_config:
+        if checkpoint:
+            raise ValueError("Select one experimental retrieval checkpoint.")
+        from backend.app.search.trained import TrainedRetriever
+        return create_app(path, provider, trained_retriever=TrainedRetriever(Path(trained_config)),
+                          scan_preview=scan_preview, external_topics=external_topics)
     model = load_model(checkpoint) if checkpoint else None
-    return create_app(path, provider, model)
+    return create_app(path, provider, model, scan_preview=scan_preview, external_topics=external_topics)
 
 
 def main():

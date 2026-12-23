@@ -1,17 +1,19 @@
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from io import BytesIO
 
 from pypdf import PdfReader
 
-from backend.app.definitions import find_definitions, normalize_term, requested_term
+from backend.app.definitions import find_definitions
 from backend.app.explain import explain_sentence
-from backend.app.facts import HOW_MANY, cited_fact
+from backend.app.facts import cited_fact
 from backend.app.ingestion.document import Document
 from backend.app.search.bm25 import rank_passages
 from backend.app.search.ranked_search import search_words
 from backend.app.search.semantic import hybrid_matches
-from backend.app.tables import find_table_cell, layout_text, parse_table_question
+from backend.app.questions import interpret_question, requested_page
+from backend.app.records import FIELD_TYPE, find_field, find_result, requested_label
+from backend.app.tables import find_table_cell, layout_text
 
 
 @dataclass(frozen=True)
@@ -32,6 +34,10 @@ def page_citation(document, page, excerpt):
         if passage.page == page and excerpt in passage.text:
             return Citation(document.id, page, passage.id, excerpt)
     return Citation(document.id, page, f"{document.id}:{page}:source", excerpt)
+
+
+def layout_citation(document, page, excerpt):
+    return Citation(document.id, page, f"{document.id}:{page}:table", excerpt)
 
 
 def resolve_citation(document, passage_id):
@@ -66,6 +72,31 @@ def literal_lookup(document, query):
             end = min(len(text), match.end() + 45)
             evidence.append(page_citation(document, page.number, text[start:end]))
     return evidence
+
+
+def literal_result(document, query):
+    pattern = literal_pattern(query)
+    locations, evidence = [], []
+    for page in document.pages:
+        text = normalize(page.text)
+        count = 0
+        for match in pattern.finditer(text):
+            count += 1
+            if count <= 3:
+                excerpt = text[max(0, match.start() - 45):match.end() + 45]
+                evidence.append(page_citation(document, page.number, excerpt))
+        if count:
+            locations.append({"page": page.number, "count": count})
+    total = sum(location["count"] for location in locations)
+    return {"status": "found" if total else "insufficient_evidence", "occurrences": total,
+            "match_pages": locations, "citations": evidence, "unavailable_pages": document.unavailable_pages,
+            "message": (f"Found {total} {'occurrence' if total == 1 else 'occurrences'} in readable text."
+                        if total else "No literal match in extractable text.")}
+
+
+def scope_page(document, page):
+    return replace(document, pages=tuple(source for source in document.pages if source.number == page),
+                   passages=tuple(passage for passage in document.passages if passage.page == page))
 
 
 def definition_result(document, term, question):
@@ -120,13 +151,21 @@ what when where which who why will with would you your
 """.split())
 
 
-def related_passages(document, question):
+def lexical_question(question):
+    return " ".join(sorted(search_words(question) - QUESTION_WORDS))
+
+
+def related_passages(document, question, trained_retriever=None):
     terms = search_words(question) - QUESTION_WORDS
     if not terms:
         return [], []
     by_source = {}
     for passage in document.passages:
         by_source.setdefault((passage.page, passage.text), passage)
+    if trained_retriever is not None:
+        matches = trained_retriever.rank(question, lexical_question(question), list(by_source))
+        return [Citation(document.id, page, by_source[page, text].id, text)
+                for _, page, text in matches[:3]], []
     full, partial = [], []
     for _, page, text in rank_passages(" ".join(sorted(terms)), list(by_source)):
         passage = by_source[page, text]
@@ -137,7 +176,22 @@ def related_passages(document, question):
     return full, partial
 
 
-def review_document(document: Document, task: str, query: str, semantic_model=None):
+def structured_answer(document, label):
+    field, field_conflict = find_field(document, label)
+    if field:
+        return field, {"answer": field.value, "answer_method": "field", "field_label": field.label}
+    if field_conflict:
+        return None, {}
+    row, row_conflict = find_result(document, label)
+    if row:
+        return row, {"answer": row.answer, "answer_method": "recorded_result", "table_cell": {
+            "row_label": row.label, "column_heading": "Recorded value", "unit": row.unit,
+            "value": row.value, "page": row.page, "footnotes": [], "reference_ranges": row.references,
+        }}
+    return (None, {}) if row_conflict or FIELD_TYPE.search(label) else (None, None)
+
+
+def review_document(document: Document, task: str, query: str, semantic_model=None, trained_retriever=None):
     explanations = []
     fact = {}
     retrieval = None
@@ -145,16 +199,28 @@ def review_document(document: Document, task: str, query: str, semantic_model=No
     if not query:
         raise ValueError("Enter a word, phrase, sentence, or question.")
 
-    if task == "definition":
-        term = requested_term(query) or normalize_term(query)
-        if not term:
+    if task in {"question", "definition"}:
+        query, page = requested_page(query)
+        if page is not None:
+            document = scope_page(document, page)
+            if not document.passages:
+                message = (f"Text is unavailable on physical page {page}." if document.pages
+                           else f"Physical page {page} is outside this PDF.")
+                return {"status": "insufficient_evidence", "message": message, "citations": [],
+                        "explanations": [], "unavailable_pages": document.unavailable_pages}
+
+    question = interpret_question(query, task) if task in {"question", "definition", "sentence"} else None
+    if question and question.intent == "definition" and task != "sentence":
+        if not question.subject:
             raise ValueError("Enter a term to define.")
-        return definition_result(document, term, question=False)
-    if task == "question" and (term := requested_term(query)):
-        return definition_result(document, term, question=True)
-    if task in {"literal", "sentence"}:
+        return definition_result(document, question.subject, question=task == "question")
+    if question and question.attribute == "source_sentence":
+        task, query = "sentence", question.subject
+    if task == "literal":
+        return literal_result(document, query)
+    if task == "sentence":
         evidence = literal_lookup(document, query)
-        if task == "sentence" and evidence:
+        if evidence:
             evidence = [
                 page_citation(document, page.number, match.group())
                 for page in document.pages
@@ -167,32 +233,30 @@ def review_document(document: Document, task: str, query: str, semantic_model=No
             status = "source_found"
             message = ("Source sentence and template explanation found." if explanations
                        else "Source sentence found. No plain-language template matches it.")
-        elif evidence:
-            status, message = "found", f"Found {len(evidence)} occurrence(s) in extractable text."
         else:
             status, message = "insufficient_evidence", "No literal match in extractable text."
-    elif task == "question" and (table_question := parse_table_question(query)):
+    elif task == "question" and question.table:
         retrieval = "bm25"
         candidates, partial = related_passages(document, query)
         evidence = candidates or partial[:1]
-        cell, message = find_table_cell(document, table_question)
+        cell, message = find_table_cell(document, question.table)
         status = "insufficient_evidence"
         if cell:
             value = asdict(cell)
             excerpt = value.pop("excerpt")
-            citation = Citation(document.id, cell.page, f"{document.id}:{cell.page}:table", excerpt)
+            citation = layout_citation(document, cell.page, excerpt)
             for note in value["footnotes"]:
                 note.pop("excerpt")
             answer = cell.value if cell.value.endswith("%") else f"{cell.value} {cell.unit}"
             fact = {"answer": answer, "answer_method": "table",
                     "table_cell": value, "related_passages": evidence}
             note_citations = [
-                Citation(document.id, note.page, f"{document.id}:{note.page}:table", note.excerpt)
+                layout_citation(document, note.page, note.excerpt)
                 for note in cell.footnotes if note.page != cell.page
             ]
             evidence = [citation, *note_citations]
             status = "supported_answer"
-    elif task == "question" and semantic_model is not None and not HOW_MANY.match(query):
+    elif task == "question" and semantic_model is not None and question.intent != "count":
         retrieval = "experimental_hybrid"
         chunks = [(passage.page, passage.text) for passage in document.passages]
         matches = hybrid_matches(semantic_model, query, chunks)
@@ -204,8 +268,8 @@ def review_document(document: Document, task: str, query: str, semantic_model=No
             status = "insufficient_evidence"
             message = "Experimental hybrid retrieval found insufficient matching evidence."
     elif task == "question":
-        retrieval = "bm25"
-        candidates, partial = related_passages(document, query)
+        retrieval = "trained_hybrid" if trained_retriever is not None else "bm25"
+        candidates, partial = related_passages(document, query, trained_retriever)
         if candidates:
             evidence = candidates
             status = "candidate_evidence"
@@ -214,17 +278,27 @@ def review_document(document: Document, task: str, query: str, semantic_model=No
             evidence = partial[:1]
             status = "insufficient_evidence"
             message = "Could not verify the requested fact in readable text. Any excerpt is a partial match."
-        extracted = cited_fact(document.pages, query)
+        extracted = cited_fact(document.pages, question)
         if extracted:
             page, excerpt = extracted
             support = page_citation(document, page, excerpt)
             fact = {"answer": support.excerpt, "answer_method": "extractive", "related_passages": evidence}
             evidence = [support]
             status, message = "supported_answer", "Answer extracted from the PDF."
-        elif HOW_MANY.match(query):
+        elif question.intent == "count":
             evidence = []
             status = "insufficient_evidence"
             message = "Could not find a verified count for the requested detail in the readable text."
+        elif question.intent == "unknown" and (label := requested_label(query)):
+            record, answer = structured_answer(document, label)
+            if record:
+                fact = {**answer, "related_passages": evidence}
+                evidence = [layout_citation(document, record.page, record.excerpt)]
+                status, message = "supported_answer", "Recorded value extracted from the PDF."
+            elif answer is not None:
+                evidence = []
+                fact = {"record_not_verified": True}
+                status, message = "insufficient_evidence", "Could not verify one recorded value in the readable text."
     else:
         raise ValueError("Unknown review task.")
 

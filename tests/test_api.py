@@ -7,9 +7,26 @@ from tempfile import TemporaryDirectory
 from wsgiref.util import setup_testing_defaults
 
 from backend.app.external import LookupUnavailable
-from backend.app.server import create_app
+from backend.app.server import create_app, response
 from backend.app.store import DocumentStore
 from pdf_fixture import make_pdf
+
+
+class TestResponseHeaders(unittest.TestCase):
+    def test_browser_security_headers_keep_pdf_preview_and_block_embedded_content(self):
+        headers = {}
+
+        def start(status, values):
+            headers.update(values)
+
+        response(start, 200, {"status": "ok"})
+        self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(headers["Referrer-Policy"], "no-referrer")
+        self.assertEqual(headers["Cross-Origin-Resource-Policy"], "same-origin")
+        policy = headers["Content-Security-Policy"]
+        self.assertIn("object-src 'none'", policy)
+        self.assertIn("frame-src blob:", policy)
+        self.assertIn("form-action 'self'", policy)
 
 
 class TestAPI(unittest.TestCase):

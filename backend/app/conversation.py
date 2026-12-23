@@ -43,6 +43,12 @@ class ConversationTurns:
             definitions = result.get("definitions")
             claims = (tuple((item["citation"],) for item in definitions) if definitions else
                       (tuple(result.get("citations", [])),))
+        elif "extraction_type" in result:
+            claims = tuple((entry["citation"], *(note["citation"] for note in entry.get("notes", [])))
+                           for section in result.get("sections", []) for entry in section["entries"])
+            claims += tuple((entry["citation"],) for field in result.get("fields", {}).values()
+                            for entry in field["values"])
+            kind = "answer" if claims else "abstention"
         elif result.get("status") in {"insufficient_evidence", "candidate_evidence"} and not result.get("followup"):
             kind, claims = "abstention", ()
         else:

@@ -1,34 +1,74 @@
 * { box-sizing: border-box; }
-:root { font: 16px/1.55 system-ui, sans-serif; color: #182522; background: #eef3f0; }
-body { margin: 0; }
-header { background: #18392f; color: #fff; }
-.shell { width: min(1070px, calc(100% - 2rem)); margin: auto; }
-.brand { padding: 1rem 0; font-weight: 700; letter-spacing: .025em; display: flex; justify-content: space-between; align-items: center; }
-.sign-in { max-width: 400px; margin: 2rem auto; }
-main { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 1rem; align-items: start; padding-block: 2rem; }
-aside, .workspace { background: #fff; border: 1px solid #d9e4de; border-radius: 12px; padding: 1.45rem; }
-h1, h2, h3 { line-height: 1.2; margin-top: 0; }
-h1 { font-size: 1.7rem; }
-h2 { font-size: 1.18rem; }
-h3 { font-size: 1rem; margin: 1.25rem 0 .4rem; }
-form { margin-bottom: 1.4rem; }
-label { display: block; font-size: .92rem; font-weight: 600; margin-bottom: .25rem; }
-input, select, textarea, button { font: inherit; }
-input, select, textarea { max-width: 100%; width: 100%; padding: .5rem; border: 1px solid #a8bab2; border-radius: 6px; background: white; color: inherit; margin-bottom: .8rem; }
-#external-field { margin-bottom: .9rem; }
-input[type="checkbox"] { width: auto; margin: 0 .25rem 0 0; }
-textarea { min-height: 5rem; resize: vertical; }
-button { display: inline-block; background: #186449; color: white; border: 0; border-radius: 7px; padding: .45rem .9rem; cursor: pointer; font-weight: 600; }
-button:disabled { opacity: .65; cursor: wait; }
-button.citation { background: #eaf3ee; color: #154834; font-size: .83rem; margin-bottom: .4rem; }
-:focus-visible { outline: 3px solid #297a65; outline-offset: 3px; }
-.muted { color: #496258; font-size: .9rem; }
-article { border-left: 3px solid #a7c8b8; padding: .6rem .9rem; background: #f6f9f7; margin: .55rem 0; border-radius: 0 7px 7px 0; overflow-wrap: anywhere; }
-article p { margin: .15rem 0 .55rem; }
-pre { white-space: pre-wrap; font: inherit; margin: .5rem 0 0; }
-[hidden] { display: none !important; }
-@media (max-width: 670px) {
-  main { grid-template-columns: 1fr; padding-block: 1rem; }
+:root {
+  font: 15px/1.55 "Segoe UI", system-ui, sans-serif;
+  color: #172533;
+  background: #eef2f5;
+  --line: #d8e1e8;
+  --muted: #4f6272;
+  --primary: #153e65;
 }
-
+body { margin: 0; }
+header { background: #11283b; color: #fff; }
+.shell { width: min(1660px, calc(100% - 2rem)); margin: auto; }
+.brand { padding: .8rem 0; font-weight: 700; display: flex; align-items: center; gap: .65rem; }
+.brand-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 6px;
+  background: #cbe4eb; color: #11283b; font-size: .78rem; }
+#sign-out { margin-left: auto; background: #254357; }
+.sign-in { max-width: 400px; margin: clamp(2rem, 10vh, 7rem) auto; }
+main { display: grid; grid-template-columns: minmax(170px, .65fr) minmax(0, 2.1fr) minmax(300px, 1.25fr);
+  gap: 1rem; align-items: start; padding-block: 1rem 2rem; }
+.workspace { min-width: 0; background: white; border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
+.preview { min-height: clamp(29rem, 80vh, 57rem); }
+.panel-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.panel-heading a { flex-shrink: 0; }
+#preview-name { margin: -.45rem 0 .75rem; overflow-wrap: anywhere; }
+#pdf-preview { display: block; width: 100%; height: clamp(27rem, 70vh, 53rem); border: 1px solid var(--line);
+  border-radius: 7px; background: #e9eef3; }
+#page-controls { display: flex; gap: .45rem; align-items: center; margin-bottom: .6rem; }
+#page-controls label, #page-controls input { margin: 0; }
+#page-controls input { width: 4.5rem; }
+h1, h2, h3 { line-height: 1.25; margin: 0 0 .65rem; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: .96rem; margin-top: .85rem; }
+form { margin-bottom: .9rem; }
+label { display: block; font-size: .88rem; font-weight: 650; margin-bottom: .25rem; }
+input, select, textarea, button { font: inherit; }
+input, select, textarea { max-width: 100%; width: 100%; padding: .48rem .55rem; border: 1px solid #aebcca;
+  border-radius: 6px; background: white; color: inherit; margin-bottom: .65rem; }
+#external-field { margin-bottom: .7rem; font-weight: 500; }
+input[type="checkbox"] { width: auto; margin: 0 .25rem 0 0; }
+textarea { min-height: 4.4rem; resize: vertical; }
+button { background: var(--primary); color: white; border: 0; border-radius: 6px; padding: .45rem .75rem;
+  cursor: pointer; font-weight: 650; }
+button:disabled { opacity: .6; cursor: default; }
+button.citation, #page-controls button, #document-status button { background: #e9f0f7; color: #123e64; font-size: .86rem; }
+#document-status button { display: block; margin-top: .5rem; }
+progress { display: block; width: 100%; margin-top: .55rem; accent-color: var(--primary); }
+:focus-visible { outline: 3px solid #258098; outline-offset: 2px; }
+.muted, #status { color: var(--muted); font-size: .89rem; }
+.error { color: #8d2825; }
+#upload-status:empty, #status:empty { display: none; }
+.turn { border-top: 1px solid var(--line); padding: .8rem 0 .2rem; overflow-wrap: anywhere; }
+.turn h3:first-child { margin-top: 0; }
+.turn-status { display: inline-block; font-size: .81rem; font-weight: 650; border-radius: 5px;
+  background: #edf1f5; color: #3c5065; padding: .16rem .42rem; }
+.turn-status.supported_answer { background: #e0f1e8; color: #19543d; }
+.turn-status.insufficient_evidence { background: #f7eddb; color: #705016; }
+.turn-status.candidate_evidence { background: #e6eef8; color: #244f78; }
+.turn p { margin: .4rem 0; }
+article { border-left: 3px solid #9bb8d1; padding: .5rem .7rem; background: #f4f7fa; margin: .5rem 0;
+  border-radius: 0 6px 6px 0; overflow-wrap: anywhere; }
+pre { white-space: pre-wrap; font: inherit; margin: .5rem 0 0; overflow-wrap: anywhere; }
 .table-preview { white-space: pre; overflow-x: auto; font-family: monospace; }
+#results ol { padding-left: 1.4rem; }
+[hidden] { display: none !important; }
+@media (max-width: 1080px) {
+  main { grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); }
+  .documents { grid-column: 1 / -1; }
+}
+@media (max-width: 690px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .preview { min-height: auto; }
+  #pdf-preview { height: 24rem; }
+}

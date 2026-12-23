@@ -65,10 +65,16 @@ def evaluate(http, routes, fixture):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--check-count-paraphrase", action="store_true")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Choose a new output path.")
     fixture = read(FIXTURE)
+    if args.check_count_paraphrase:
+        original = next(case for case in fixture["cases"] if case["id"] == "mission-count")
+        paraphrase = dict(original, id="mission-count-did",
+                          query="How many astronaut-servicing missions did NASA conduct?")
+        fixture["cases"].append(paraphrase)
     sources = {key: Path(source["path"]) for key, source in fixture["sources"].items()}
     for key, pdf in sources.items():
         if sha256(pdf.read_bytes()).hexdigest() != fixture["sources"][key]["sha256"]:
@@ -76,6 +82,13 @@ def main():
     with TemporaryDirectory(prefix="detail-eval-") as temp, reviewer(Path(temp) / "review.sqlite3") as http:
         routes = {key: upload(http, pdf) for key, pdf in sources.items()}
         results, counts = evaluate(http, routes, fixture)
+    if args.check_count_paraphrase:
+        replies = {row["expected"]["id"]: row["reply"] for row in results}
+        first, second = replies["mission-count"], replies["mission-count-did"]
+        counts["paraphrase_same_evidence_total"] = 1
+        counts["paraphrase_same_evidence"] = int(
+            bool(first["citations"]) and first["citations"] == second["citations"]
+            and first.get("answer") == second.get("answer"))
     report = {"sources": fixture["sources"], "cases": results, "counts": counts}
     with args.output.open("x", encoding="utf-8") as output:
         json.dump(report, output, indent=2)
@@ -83,6 +96,10 @@ def main():
     for record in results:
         print(record["expected"]["id"], record["reply"]["status"], record["checks"])
     print(counts)
+    if args.check_count_paraphrase and (
+        not counts["paraphrase_same_evidence"] or not all(all(row["checks"].values()) for row in results)
+    ):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

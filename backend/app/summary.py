@@ -3,7 +3,8 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
-from backend.app.review import QUESTION_WORDS, page_citation
+from backend.app.review import QUESTION_WORDS, layout_citation, page_citation
+from backend.app.records import record_key, recorded_rows
 from backend.app.search.ranked_search import search_words
 from backend.app.text import contextual_sentences, text_blocks
 
@@ -356,11 +357,49 @@ def detailed_additions(candidates, scores, initial, pool, slots):
     return selected
 
 
+def recorded_summary(document, count):
+    unique = {}
+    for row in recorded_rows(document):
+        unique.setdefault((record_key(row.label), row.value, row.unit), row)
+    by_page = {}
+    for row in unique.values():
+        by_page.setdefault(row.page, []).append(row)
+    if not by_page:
+        return []
+
+    # Start with a result per part of the report before adding further rows from a page.
+    pages = list(by_page)
+    if len(pages) > FIVE:
+        leads = [pages[index * (len(pages) - 1) // (FIVE - 1)] for index in range(FIVE)]
+        pages = leads + [page for page in pages if page not in leads]
+    ordered = []
+    for offset in range(max(map(len, by_page.values()))):
+        ordered.extend(by_page[page][offset] for page in pages if offset < len(by_page[page]))
+        if len(ordered) >= count:
+            break
+    return [{"text": row.finding, "citations": [layout_citation(document, row.page, row.excerpt)]}
+            for row in sorted(ordered[:count], key=lambda row: row.page)]
+
+
+def summary_result(document, items, count, mode):
+    return {
+        "status": "found" if items else "insufficient_evidence",
+        "summary_mode": mode,
+        "summary_items": items,
+        "points": [item["citations"][0] for item in items],
+        "requested_points": count,
+        "unavailable_pages": document.unavailable_pages,
+    }
+
+
 def summarize_document(document, count, mode="concise"):
     if type(count) is not int or not 1 <= count <= 50:
         raise ValueError("Enter a summary point count from 1 to 50.")
     if mode not in ("concise", "detailed"):
         raise ValueError("Choose concise or detailed summary mode.")
+
+    if items := recorded_summary(document, count):
+        return summary_result(document, items, count, mode)
 
     pages = candidate_pages(document)
     candidates, scores = scored_candidates(document, pages)
@@ -417,11 +456,4 @@ def summarize_document(document, count, mode="concise"):
         point = candidates[index]
         citations = [page_citation(document, page, excerpt) for page, excerpt in point.excerpts]
         items.append({"text": point.text, "citations": citations})
-    return {
-        "status": "found" if items else "insufficient_evidence",
-        "summary_mode": mode,
-        "summary_items": items,
-        "points": [item["citations"][0] for item in items],
-        "requested_points": count,
-        "unavailable_pages": document.unavailable_pages,
-    }
+    return summary_result(document, items, count, mode)

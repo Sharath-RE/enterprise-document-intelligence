@@ -1,6 +1,7 @@
 import unittest
 
 from backend.app.ingestion.document import ingest_pdf
+from backend.app.questions import interpret_question
 from backend.app.review import resolve_citation, review_document
 from pdf_fixture import make_pdf
 
@@ -127,6 +128,110 @@ class TestReview(unittest.TestCase):
             "The program includes 200 seats.",
         ), "capacity.pdf")
         self.assertNotIn("answer", review_document(document, "question", "How many seats are listed?"))
+
+    def test_measurement_answers_preserve_subject_year_and_section(self):
+        volume = "The treated water volume was 120 liters in 2021."
+        width = "The intake grate is coated for winter use, but at 30 inches in width, fits the standard opening."
+        document = ingest_pdf(make_pdf(
+            "APPENDIX\nThe treated water volume was 96 liters in 2021.",
+            "Key Results\n" + volume,
+            width,
+            "The intake guard is 15 inches in width.",
+        ), "water-plant.pdf")
+        cases = (
+            ("What was the treated water volume in 2021 according to the key results?", volume, 2),
+            ("What is the width of the intake grate?", width, 3),
+        )
+        for question, answer, page in cases:
+            with self.subTest(question=question):
+                result = review_document(document, "question", question)
+                self.assertEqual(result.get("answer"), answer)
+                self.assertEqual(result["citations"][0].page, page)
+        for question in (
+            "What was the treated water volume in 2022 according to the key results?",
+            "What is the height of the intake grate?",
+            "What is the width of the outlet grate?",
+        ):
+            with self.subTest(question=question):
+                self.assertNotIn("answer", review_document(document, "question", question))
+
+    def test_distance_binds_subject_and_reference_and_retains_estimate(self):
+        evidence = "The buoy was expected to drift about five miles from the pier."
+        document = ingest_pdf(make_pdf(
+            "The marker was expected to drift about twelve miles from the lighthouse. "
+            "The marker was expected to drift about three miles from the pier.",
+            evidence,
+        ), "harbor.pdf")
+        found = review_document(document, "question", "How far from the pier was the buoy expected to drift?")
+        self.assertEqual(found.get("answer"), evidence)
+        self.assertEqual(found["citations"][0].page, 2)
+        missing = review_document(document, "question", "How far from the lighthouse was the buoy expected to drift?")
+        self.assertEqual(missing["status"], "insufficient_evidence")
+        self.assertNotIn("answer", missing)
+
+    def test_duration_distinguishes_expected_and_actual_times(self):
+        calibration = "Calibration was expected to take about three weeks."
+        installation = "Installation took two days."
+        document = ingest_pdf(make_pdf(calibration + " " + installation), "operations.pdf")
+        for question, evidence in (
+            ("How long was calibration expected to take?", calibration),
+            ("How long did installation take?", installation),
+        ):
+            with self.subTest(question=question):
+                result = review_document(document, "question", question)
+                self.assertEqual(result.get("answer"), evidence)
+                self.assertEqual(result["citations"][0].page, 1)
+        missing = review_document(document, "question", "How long did calibration actually take?")
+        self.assertEqual(missing["status"], "insufficient_evidence")
+        self.assertNotIn("answer", missing)
+
+    def test_question_interpretation_preserves_requested_details(self):
+        cases = (
+            ("What does flex time mean?", "definition", "flex time", "meaning", {}),
+            ("How many crates did the archive move?", "count", "crates", "actor_action",
+             {"actor": "the archive", "auxiliary": "did", "action": "move"}),
+            ("What was the water volume in 2021?", "measurement", "the water volume", "stated_value",
+             {"year": "2021"}),
+            ("How far from the pier was the buoy expected to drift?", "distance", "the buoy", "distance",
+             {"reference": "the pier", "action": "drift", "plan": "expected"}),
+            ("How long did calibration actually take?", "duration", "calibration", "elapsed_time",
+             {"time_basis": "actual"}),
+            ("Where should I return the laptop?", "location", "laptop", "return_destination", {}),
+            ("Under what conditions can visitors enter the archive?", "condition", "visitors", "requirements",
+             {"modal": "can", "action": "enter the archive"}),
+            ("May visitors enter the archive?", "permission", "visitors", "allowed",
+             {"modal": "may", "action": "enter the archive"}),
+            ("Why was the archive closed?", "explanation", "the archive closed", "reason", {}),
+        )
+        for query, intent, subject, attribute, qualifiers in cases:
+            with self.subTest(query=query):
+                parsed = interpret_question(query)
+                self.assertEqual((parsed.intent, parsed.subject, parsed.attribute, parsed.qualifiers),
+                                 (intent, subject, attribute, qualifiers))
+
+    def test_duration_keeps_range_and_abstains_on_deadline(self):
+        duration = "Inspection was planned to take between three and five days."
+        document = ingest_pdf(make_pdf(
+            duration,
+            "Testing was scheduled to end within two days.",
+            "Testing took three days of preparation.",
+        ), "schedule.pdf")
+        result = review_document(document, "question", "How long was inspection planned to take?")
+        self.assertEqual(result.get("answer"), duration)
+        self.assertEqual(result["citations"][0].page, 1)
+        self.assertNotIn("answer", review_document(document, "question", "How long was testing expected to take?"))
+        self.assertNotIn("answer", review_document(document, "question", "How long did testing take?"))
+
+    def test_did_count_preserves_actor_and_counted_item(self):
+        support = "The archive moved four cabinets."
+        document = ingest_pdf(make_pdf(
+            "The storeroom moved two cabinets.",
+            "The archive moved twelve crates.",
+            support,
+        ), "inventory.pdf")
+        reply = review_document(document, "question", "How many cabinets did the archive move?")
+        self.assertEqual(reply["answer"], support)
+        self.assertEqual(reply["citations"][0].page, 3)
 
     def test_event_count_binds_amount_to_subject_action_and_scope(self):
         support = "Four field crews along the northern shore arrived before noon."

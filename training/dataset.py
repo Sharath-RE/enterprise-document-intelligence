@@ -1,6 +1,8 @@
 import argparse
 import json
+import re
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 SPLITS = {"train", "validation", "test"}
@@ -44,10 +46,57 @@ def citation_tuple(citation):
     return document_id, page, normalized(excerpt)
 
 
+def validate_grounded(row, instruction_keys, paraphrases):
+    label = row["id"]
+    provenance, interpretation = row.get("provenance"), row.get("interpretation")
+    if not isinstance(provenance, dict) or not isinstance(interpretation, dict):
+        raise ValueError(f"{label}: provenance and interpretation are required together.")
+    if (not all(string(provenance.get(key)) for key in ("sha256", "credit", "reuse_url"))
+            or not re.fullmatch(r"[a-f0-9]{64}", provenance["sha256"])
+            or provenance["sha256"] != row["document_id"]
+            or not all(urlsplit(url).scheme == "https" and urlsplit(url).netloc
+                       for url in (row["source"], provenance["reuse_url"]))):
+        raise ValueError(f"{label}: invalid source provenance.")
+    if (not all(string(interpretation.get(key)) for key in ("intent", "subject", "attribute"))
+            or not isinstance(interpretation.get("qualifiers"), dict)
+            or not all(string(k) and string(v) for k, v in interpretation["qualifiers"].items())):
+        raise ValueError(f"{label}: invalid question interpretation.")
+    key = row["document_id"], " ".join(re.findall(r"\w+", row["instruction"].casefold()))
+    if key in instruction_keys:
+        raise ValueError(f"{label}: duplicate question for the same document.")
+    instruction_keys.add(key)
+    group, answer, distractors = (row.get(key) for key in ("paraphrase_group", "answer", "distractors"))
+    if not string(group) or not isinstance(answer, str) or not isinstance(distractors, list):
+        raise ValueError(f"{label}: invalid generation or retrieval labels.")
+    gold = {citation_tuple(cite) for cite in row["citations"]}
+    negative = set()
+    for cite in distractors:
+        doc, page, excerpt = citation_tuple(cite)
+        if (doc != row["document_id"] or page > len(row["pages"])
+                or excerpt not in normalized(row["pages"][page - 1])
+                or any(p == page and (excerpt in text or text in excerpt) for _, p, text in gold)):
+            raise ValueError(f"{label}: distractor is invalid or overlaps the gold excerpt.")
+        negative.add((doc, page, excerpt))
+    if len(gold) != len(row["citations"]) or len(negative) != len(distractors):
+        raise ValueError(f"{label}: duplicate evidence label.")
+    if row["status"] == "supported":
+        if not all(normalized(phrase) in normalized(answer)
+                   and any(normalized(phrase) in text for _, _, text in gold)
+                   for phrase in row["expected_phrases"]):
+            raise ValueError(f"{label}: expected answer phrases need matching citation support.")
+    elif answer or gold or row["expected_phrases"]:
+        raise ValueError(f"{label}: abstention must have an empty answer and no gold citations.")
+    target = (row["document_id"], row["split"], row["status"], answer, gold, interpretation)
+    if paraphrases.setdefault(group, target) != target:
+        raise ValueError(f"{label}: paraphrase labels disagree or leak across splits.")
+
+
 def validate(rows):
     splits = {}
     sources_by_id = {}
     ids = set()
+    instruction_keys = set()
+    paraphrases = {}
     if not rows:
         raise ValueError("There are no records.")
     for row in rows:
@@ -62,7 +111,7 @@ def validate(rows):
         pages = row.get("pages")
         if not isinstance(pages, list) or not pages or not all(isinstance(page, str) for page in pages):
             raise ValueError(f"{label}: pages must be an ordered, nonempty list of strings.")
-        provenance = (row["document_group"], row["source"], row["license"], tuple(pages))
+        provenance = (row["document_group"], row["source"], row["license"], tuple(pages), row.get("provenance"))
         if sources_by_id.setdefault(row["document_id"], provenance) != provenance:
             raise ValueError(f"{label}: document ID refers to inconsistent source records.")
         for key in (
@@ -85,6 +134,8 @@ def validate(rows):
                 raise ValueError(f"{label}: citation points outside its document.")
             if excerpt not in normalized(pages[number - 1]):
                 raise ValueError(f"{label}: citation excerpt not found on page.")
+        if any(key in row for key in ("provenance", "interpretation", "distractors", "paraphrase_group")):
+            validate_grounded(row, instruction_keys, paraphrases)
     return rows
 
 
@@ -115,6 +166,9 @@ def score(rows, predictions):
         )
         pages = row["pages"]
         expected = {citation_tuple(citation) for citation in row["citations"]}
+        if "interpretation" in row and row["status"] == "insufficient_evidence":
+            evidence_hits += not returned and not answer
+            continue
         evidence_hits += expected <= returned and all(
             doc == row["document_id"] and page <= len(pages) and excerpt in normalized(pages[page - 1])
             for doc, page, excerpt in returned

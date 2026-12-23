@@ -1,5 +1,8 @@
 import json
-from urllib.parse import quote, urlencode
+from html import unescape
+from pathlib import Path
+import re
+from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 
@@ -11,7 +14,14 @@ PUBLIC_TOPICS = {
     "precision and recall": "Precision and recall",
     "random forest": "Random forest",
     "term frequency": "Tf–idf",
+    "photosynthesis": "Photosynthesis",
+    "gravity": "Gravity",
+    "greenhouse effect": "Greenhouse effect",
+    "rayleigh scattering": "Rayleigh scattering",
+    "why is the sky blue": "Rayleigh scattering",
+    "capital of france": "Paris",
 }
+PUBLIC_ASK = re.compile(r"^(?:what (?:is|are) (?:the )?|(?:define|explain|tell me about) )(.+)$", re.I)
 
 
 class LookupUnavailable(ValueError):
@@ -33,6 +43,7 @@ def wikipedia_lookup(topic, user_agent):
             results.append({
                 "title": title,
                 "description": page.get("description") or "",
+                "excerpt": " ".join(unescape(re.sub(r"<[^>]*>", "", page.get("excerpt") or "")).split())[:360],
                 "url": "https://en.wikipedia.org/wiki/" + quote(page["key"], safe=""),
                 "provider": "English Wikipedia",
             })
@@ -41,9 +52,30 @@ def wikipedia_lookup(topic, user_agent):
         raise LookupUnavailable from None
 
 
-def external_context(term, provider):
+def configured_topics(path=None):
+    topics = PUBLIC_TOPICS.copy()
+    if not path:
+        return topics
+    additions = json.loads(Path(path).read_text(encoding="utf-8"))
+    if (not isinstance(additions, dict) or any(not isinstance(title, str) or not alias.strip() or
+            not title.strip() or len(alias) > 160 or len(title) > 160 or not title.isprintable()
+            for alias, title in additions.items())):
+        raise ValueError("Public topics must be a JSON object mapping public aliases to Wikipedia article titles.")
+    topics.update((" ".join(alias.casefold().split()), title.strip()) for alias, title in additions.items())
+    return topics
+
+
+def public_topic_request(query, term=None):
+    if term:
+        return term
+    query = query.rstrip("?.!")
+    match = PUBLIC_ASK.fullmatch(query)
+    return (match[1] if match else query).strip(" \"'“”‘’")
+
+
+def external_context(term, provider, topics=None):
     key = " ".join(term.casefold().split())
-    topic = PUBLIC_TOPICS.get(key)
+    topic = (PUBLIC_TOPICS if topics is None else topics).get(key)
     if not topic:
         return {"status": "unsupported_topic", "sources": []}
     if provider is None:
@@ -52,7 +84,9 @@ def external_context(term, provider):
         sources = provider(topic)
     except LookupUnavailable:
         return {"status": "unavailable", "sources": []}
-    if key == "hybrid search":
+    sources = [source for source in sources if (url := urlsplit(source["url"])).scheme == "https"
+               and url.netloc == "en.wikipedia.org" and url.path.startswith("/wiki/")]
+    if key == "hybrid search" and topic == PUBLIC_TOPICS[key]:
         sources = [
             {**source, "description": "Hybrid search can combine keyword matching with semantic "
                                       "similarity to rank results."}

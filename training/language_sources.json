@@ -1,0 +1,16 @@
+{
+  "licenses": {
+    "noaa": ["NOAA National Ocean Service", "Public-domain agency text unless otherwise credited", "https://oceanservice.noaa.gov/about/faq.html"],
+    "nasa": ["NASA Science", "Factual and educational reuse of agency text under NASA media guidelines", "https://www.nasa.gov/nasa-brand-center/images-and-media/"],
+    "usgs": ["USGS Water Science School", "Public-domain USGS-authored text", "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits"]
+  },
+  "series": [
+    {"agency":"nasa","split":"train","group":"nasa-planet-facts","base":"https://science.nasa.gov/","paths":["mercury/facts/","venus/venus-facts/","earth/facts/","mars/facts/","jupiter/facts/","saturn/facts/","uranus/facts/","neptune/neptune-facts/","dwarf-planets/pluto/facts/"]},
+    {"agency":"usgs","split":"train","group":"usgs-water-properties","base":"https://www.usgs.gov/water-science-school/science/","paths":["water-density","water-specific-heat","water-surface-tension","water-adhesion-and-cohesion","water-properties-information-topic"]},
+    {"agency":"noaa","split":"train","group":"noaa-open-ocean","base":"https://oceanservice.noaa.gov/facts/","paths":["oceanwater.html","oceanblue.html","photic.html","oceanlayers.html","ocean-depth.html","deepest.html","mid-ocean-ridge.html","ocean-heat.html","ocean-acidification.html","hydrothermal-vent.html","ocean-oxygen.html","ocean-facts.html"]},
+    {"agency":"noaa","split":"train","group":"noaa-coastal-habitats","base":"https://oceanservice.noaa.gov/facts/","paths":["estuary.html","saltmarsh.html","seagrass.html","kelp.html","coralreef.html","mangroves.html","dunes.html","living-shoreline.html"]},
+    {"agency":"noaa","split":"validation","group":"noaa-coastal-hazards","base":"https://oceanservice.noaa.gov/facts/","paths":["tsunami.html","stormsurge-stormtide.html","ripcurrent.html","hurricane.html","nuisance-flooding.html"]},
+    {"agency":"noaa","split":"test","group":"noaa-geodesy","base":"https://oceanservice.noaa.gov/facts/","paths":["geodesy.html","geoid.html","latitude.html","longitude.html"]},
+    {"agency":"noaa","split":"test","group":"noaa-hydrography","base":"https://oceanservice.noaa.gov/facts/","paths":["hydrography.html","sonar.html","bathymetry.html","nautical_chart.html"]}
+  ]
+}

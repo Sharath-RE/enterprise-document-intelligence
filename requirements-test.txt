@@ -1,0 +1,4 @@
+-r requirements.txt
+
+# Needed by the optional, randomly initialized model unit tests.
+torch>=2.5,<3

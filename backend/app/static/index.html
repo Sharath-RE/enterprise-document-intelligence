@@ -8,7 +8,7 @@
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header><div class="shell brand">Document Reviewer <button id="sign-out" hidden>Sign out</button></div></header>
+  <header><div class="shell brand"><span class="brand-mark" aria-hidden="true">DR</span><span>Document Reviewer</span><button id="sign-out" hidden>Sign out</button></div></header>
   <section class="shell" id="sign-in">
     <form id="credentials" class="workspace sign-in">
       <h1>Sign in</h1>
@@ -19,50 +19,63 @@
     </form>
   </section>
   <main class="shell" id="reviewer" hidden>
-    <aside>
+    <aside class="workspace documents">
       <h2>Documents</h2>
       <form id="upload">
         <label for="pdf">Upload a PDF</label>
         <input id="pdf" type="file" accept=".pdf,application/pdf" required>
         <button>Upload</button>
+        <progress id="upload-progress" max="100" aria-label="PDF upload progress" hidden></progress>
+        <p id="upload-status" class="muted" role="status"></p>
       </form>
       <label for="documents">Selected document</label>
       <select id="documents"><option value="">Choose a document</option></select>
-      <p id="document-status" class="muted" role="status"></p>
+      <div id="document-status" class="muted" role="status"></div>
     </aside>
-    <section class="workspace">
-      <h1>Review a document</h1>
+    <section class="workspace preview" aria-labelledby="preview-title">
+      <div class="panel-heading">
+        <div><h1 id="preview-title">PDF preview</h1><p id="preview-name" class="muted" hidden></p></div>
+        <a id="open-pdf" target="_blank" rel="noopener noreferrer" hidden>Open PDF</a>
+      </div>
+      <p id="preview-status" class="muted" role="status">Select a document to preview it.</p>
+      <div id="page-controls" hidden>
+        <button type="button" id="previous-page" aria-label="Previous page">←</button>
+        <label for="preview-page">Page</label>
+        <input id="preview-page" type="number" min="1" value="1" inputmode="numeric">
+        <span id="page-count"></span>
+        <button type="button" id="next-page" aria-label="Next page">→</button>
+      </div>
+      <iframe id="pdf-preview" title="Selected PDF" hidden></iframe>
+    </section>
+    <section class="workspace review">
+      <h2>Review</h2>
       <form id="review">
         <label for="task">Task</label>
         <select id="task">
           <option value="question">Ask a question</option>
-          <option value="literal">Find a word or phrase</option>
-          <option value="sentence">Explain a source sentence</option>
-          <option value="definition">Find a definition</option>
-          <option value="summary">Summarize</option>
-          <option value="findings">Extract findings</option>
-          <option value="resume">Extract résumé fields</option>
+          <option value="literal">Find word or phrase</option>
+          <option value="extract">Extract data</option>
         </select>
         <div id="query-field">
           <label for="query" id="query-label">Question</label>
-          <textarea id="query" rows="3" maxlength="1000"></textarea>
+          <textarea id="query" rows="3" maxlength="1000" placeholder="Ask about a fact, request a summary, or ask what a term means."></textarea>
         </div>
-        <div id="count-field" hidden>
-          <label for="summary-mode">Summary length</label>
-          <select id="summary-mode">
-            <option value="concise">Concise</option>
-            <option value="detailed">Detailed</option>
+        <div id="extraction-field" hidden>
+          <label for="document-type">Document type</label>
+          <select id="document-type">
+            <option value="auto">Automatic</option>
+            <option value="resume">Résumé</option>
+            <option value="blood">Blood report</option>
+            <option value="general">General document</option>
           </select>
-          <label for="count">Number of points</label>
-          <input id="count" type="number" min="1" max="50" value="5">
         </div>
         <label id="external-field" hidden>
-          <input id="external" type="checkbox"> Look up supported public terms on Wikipedia for definition questions
+          <input id="external" type="checkbox"> Include Wikipedia background for supported public topics if the PDF cannot answer
         </label>
-        <button>Review</button>
+        <button>Ask question</button>
       </form>
       <p id="status" role="status">Choose a PDF to get started.</p>
-      <section id="results" aria-label="Review results"></section>
+      <section id="results" aria-label="Review conversation"></section>
     </section>
   </main>
 </body>

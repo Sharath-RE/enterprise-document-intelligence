@@ -1,0 +1,14 @@
+services:
+  reviewer:
+    build: .
+    environment:
+      REVIEWER_DATABASE: /var/lib/reviewer/reviewer.sqlite3
+      REVIEWER_WIKI_USER_AGENT: ${REVIEWER_WIKI_USER_AGENT:-}
+      REVIEWER_WIKI_TOPICS: ${REVIEWER_WIKI_TOPICS:-}
+    ports:
+      - "127.0.0.1:${REVIEWER_PORT:-8000}:8000"
+    volumes:
+      - reviewer-data:/var/lib/reviewer
+
+volumes:
+  reviewer-data:
